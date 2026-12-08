@@ -13,6 +13,11 @@ release: report problems in this repository's **Issues**. The features are also 
 |---|---|
 | ![Map](docs/fork/radio-map.png) | ![Scope](docs/fork/radio-scope.png) |
 
+| APRS stations on the map | APRS symbol icons |
+|---|---|
+| ![APRS on the map](docs/fork/sim-map-aprs.png) | ![APRS icons](docs/fork/sim-aprs-icons.png) |
+| ![Menu icons](docs/fork/sim-menu-icons.png) | ![Keşan map](docs/fork/sim-map-kesan.png) |
+
 | Feature | What it does | Spec |
 |---|---|---|
 | **Turkish UI** | All 1,173 strings; Ğ ğ İ ı Ş ş drawn in every font size from the fonts' own glyphs (ISO 8859-9) | [translating.md](docs/dev/translating.md) |
