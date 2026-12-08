@@ -1559,6 +1559,16 @@ msgctxt "MAP_TOAST_NO_STATIONS"
 msgid "No APRS stations with a position"
 msgstr "无 APRS 位置"
 
+#: core/ui/ui_map.c
+msgctxt "MAP_HINT_PICKED"
+msgid "OK open  # next  Back"
+msgstr "OK 选择  # 下一  返回"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_HINT"
+msgid "Up Dn zoom  2468 move  Back"
+msgstr "上下 大小  2468 移动  返回"
+
 #: core/ui/ui_map.c core/ui/ui_menus.c
 msgctxt "MAP_TITLE"
 msgid "Map"
@@ -1573,16 +1583,6 @@ msgstr "无地理数据"
 msgctxt "MAP_BODY_HOW_TO_LOAD"
 msgid "Load one with rfmap"
 msgstr "用 rfmap 加载"
-
-#: core/ui/ui_map.c
-msgctxt "MAP_HINT_PICKED"
-msgid "OK open  # next  Back"
-msgstr "OK 选择  # 下一  返回"
-
-#: core/ui/ui_map.c
-msgctxt "MAP_HINT"
-msgid "Up Dn zoom  2468 move  Back"
-msgstr "上下 大小  2468 移动  返回"
 
 #: core/ui/ui_map.c
 msgctxt "MAP_TOAST_POSITION_SET"
@@ -3634,6 +3634,11 @@ msgctxt "TOOLS_ROW_SHARES_RECEIVED"
 msgid "Zones/Chs Received"
 msgstr "收到的区域/信道"
 
+#: core/ui/ui_menus.c core/ui/ui_scope.c
+msgctxt "SCOPE_TITLE"
+msgid "Scope"
+msgstr "频率扫描"
+
 #: core/ui/ui_menus.c
 msgctxt "WORD_DUAL_WATCH"
 msgid "Dual watch"
@@ -4823,6 +4828,21 @@ msgstr "跟踪未停止"
 msgctxt "SATELLITE_TOAST_STOPPED"
 msgid "Tracking stopped"
 msgstr "跟踪已停止"
+
+#: core/ui/ui_scope.c
+msgctxt "SCOPE_HINT_STOPPED"
+msgid "OK start again  Back"
+msgstr "OK 开始  返回"
+
+#: core/ui/ui_scope.c
+msgctxt "SCOPE_HINT"
+msgid "{Up Dn span  4 6 move  OK listen|Up Dn span  OK listen}"
+msgstr "{上下 范围  4 6 移动  OK 听|上下 范围  OK 听}"
+
+#: core/ui/ui_scope.c
+msgctxt "SCOPE_BODY_STOPPED"
+msgid "Stopped: the radio is back on its channel"
+msgstr "已停止：已返回信道"
 
 #: core/ui/ui_screens.c
 msgctxt "TOP_CHIP_REPEAT"

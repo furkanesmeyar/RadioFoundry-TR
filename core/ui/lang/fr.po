@@ -1557,6 +1557,16 @@ msgctxt "MAP_TOAST_NO_STATIONS"
 msgid "No APRS stations with a position"
 msgstr "Aucune station APRS avec position"
 
+#: core/ui/ui_map.c
+msgctxt "MAP_HINT_PICKED"
+msgid "OK open  # next  Back"
+msgstr "OK ouvrir  # suiv.  Retour"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_HINT"
+msgid "Up Dn zoom  2468 move  Back"
+msgstr "Haut/Bas zoom  2468 dépl.  Retour"
+
 #: core/ui/ui_map.c core/ui/ui_menus.c
 msgctxt "MAP_TITLE"
 msgid "Map"
@@ -1571,16 +1581,6 @@ msgstr "Aucune carte chargée"
 msgctxt "MAP_BODY_HOW_TO_LOAD"
 msgid "Load one with rfmap"
 msgstr "Chargez-la avec rfmap"
-
-#: core/ui/ui_map.c
-msgctxt "MAP_HINT_PICKED"
-msgid "OK open  # next  Back"
-msgstr "OK ouvrir  # suiv.  Retour"
-
-#: core/ui/ui_map.c
-msgctxt "MAP_HINT"
-msgid "Up Dn zoom  2468 move  Back"
-msgstr "Haut/Bas zoom  2468 dépl.  Retour"
 
 #: core/ui/ui_map.c
 msgctxt "MAP_TOAST_POSITION_SET"
@@ -3632,6 +3632,11 @@ msgctxt "TOOLS_ROW_SHARES_RECEIVED"
 msgid "Zones/Chs Received"
 msgstr "Zones/Canaux reçus"
 
+#: core/ui/ui_menus.c core/ui/ui_scope.c
+msgctxt "SCOPE_TITLE"
+msgid "Scope"
+msgstr "Spectre"
+
 #: core/ui/ui_menus.c
 msgctxt "WORD_DUAL_WATCH"
 msgid "Dual watch"
@@ -4821,6 +4826,21 @@ msgstr "Suivi non arrêté"
 msgctxt "SATELLITE_TOAST_STOPPED"
 msgid "Tracking stopped"
 msgstr "Suivi arrêté"
+
+#: core/ui/ui_scope.c
+msgctxt "SCOPE_HINT_STOPPED"
+msgid "OK start again  Back"
+msgstr "OK relancer  Retour"
+
+#: core/ui/ui_scope.c
+msgctxt "SCOPE_HINT"
+msgid "{Up Dn span  4 6 move  OK listen|Up Dn span  OK listen}"
+msgstr "{Haut/Bas largeur  4 6 dépl.  OK écouter|Haut/Bas largeur  OK écouter}"
+
+#: core/ui/ui_scope.c
+msgctxt "SCOPE_BODY_STOPPED"
+msgid "Stopped: the radio is back on its channel"
+msgstr "Arrêté : la radio est revenue sur son canal"
 
 #: core/ui/ui_screens.c
 msgctxt "TOP_CHIP_REPEAT"

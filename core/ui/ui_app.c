@@ -150,7 +150,7 @@ static void update_focus_target(void)
 		ui_svc_focus_target(0, false);
 }
 
-#if CONFIG_BACKLIGHT_TEST || CONFIG_SATELLITE_TLE
+#if CONFIG_BACKLIGHT_TEST || CONFIG_SATELLITE_TLE || CONFIG_SCOPE
 // Screens from the top down to stack level `from` leave the stack: each runs its leave hook (the backlight tests give
 // the light back)
 static void left(uint8_t from)
@@ -2794,7 +2794,10 @@ bool ui_app_tick(const radio_view_t *v, uint32_t now_ms)
 	// A banner's countdown ticks; one that waits for the user has none
 	bool fast = v->state == RS_TX || stack[sp].scr == SCR_DIAG || (ui_st.banner.kind != UI_BANNER_NONE && !ui_st.banner.hold);
 #if CONFIG_SUPPORT_INFO
-	fast = fast || (stack[sp].scr == SCR_ABOUT && ui_about_busy());	// each redraw hashes a step of the image
+	fast = fast || (stack[sp].scr == SCR_ABOUT && ui_about_busy());
+#if CONFIG_SCOPE
+	fast = fast || (stack[sp].scr == SCR_SCOPE && ui_scope_busy());	// a sweep about every half second
+#endif	// each redraw hashes a step of the image
 #endif
 #if CONFIG_HOTSPOT
 	fast = fast || in_hotspot();

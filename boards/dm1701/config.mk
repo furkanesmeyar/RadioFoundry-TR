@@ -13,6 +13,8 @@ CONFIG_LANG_ES ?= n
 CONFIG_LANG_DEFAULT_TR ?= y
 # Fork: Tools > Map, its pack in the last 768 KB of the data flash (boards/uv380_family/flash_uvf.c)
 CONFIG_MAP ?= y
+# Fork: Tools > Scope, the band scope (the AT1846S's quick retune, boards/uv380_family/radio_uvf.c)
+CONFIG_SCOPE ?= y
 CONFIG_DISPLAY_INSET_TOP ?= 0
 CONFIG_DISPLAY_INSET_BOTTOM ?= 0
 # APRS receive takes the HR_C6000's FM receive audio from the I2S stream (docs/spec/aprs.md 5.3). The iGate (RF to

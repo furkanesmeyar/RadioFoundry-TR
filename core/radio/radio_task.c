@@ -7,6 +7,7 @@
 #include <string.h>
 #include "radio/radio.h"
 #include "radio/radio_sm.h"
+#include "radio/scope.h"
 #include "radio/radio_trunk.h"
 #include "hal_time.h"
 #include "config.h"
@@ -272,13 +273,22 @@ static void radio_task(void *arg)
 	TickType_t tick_period = pdMS_TO_TICKS(RADIO_TICK_MS);
 	TickType_t next_poll = xTaskGetTickCount() + period;
 	TickType_t next_tick = xTaskGetTickCount() + tick_period;
+#if CONFIG_SCOPE
+	TickType_t next_scope = xTaskGetTickCount();
+#endif
 
 	for (;;) {
 		TickType_t due = (int32_t)(next_tick - next_poll) < 0 ? next_tick : next_poll;
+		bool did = false;	// anything but a scope step: the view is published after it
+#if CONFIG_SCOPE
+		if (radio_sm_scope_active(&sm) && (int32_t)(next_scope - due) < 0)
+			due = next_scope;
+#endif
 		int32_t left = (int32_t)(due - xTaskGetTickCount());
 		radio_req_t req;
 		bool woken = false;
 		if (xQueueReceive(requests, &req, left > 0 ? (TickType_t)left : 0) == pdTRUE) {
+			did = true;
 			do {
 				req_handled++;
 				if (req.type == RREQ_WAKE) {
@@ -321,7 +331,17 @@ static void radio_task(void *arg)
 			} while (xQueueReceive(requests, &req, 0) == pdTRUE);
 		}
 		TickType_t now = xTaskGetTickCount();
+#if CONFIG_SCOPE
+		// The band scope: a point every SCOPE_STEP_MS (the level settles in about 2 ms after a retune)
+		if (radio_sm_scope_active(&sm) && (int32_t)(now - next_scope) >= 0) {
+			radio_sm_scope_step(&sm, hal_millis());
+			next_scope = now + pdMS_TO_TICKS(SCOPE_STEP_MS);
+		} else if (!radio_sm_scope_active(&sm)) {
+			next_scope = now;
+		}
+#endif
 		if (woken || (int32_t)(now - next_tick) >= 0) {
+			did = true;
 			radio_sm_tick(&sm, hal_millis());
 			next_tick += tick_period;
 			if (woken || (int32_t)(now - next_tick) >= 0) {
@@ -332,6 +352,7 @@ static void radio_task(void *arg)
 		satellite_run(hal_millis());
 		#endif
 		if ((int32_t)(now - next_poll) >= 0) {
+			did = true;
 			radio_sm_poll(&sm, hal_millis());
 #if CONFIG_HOTSPOT
 			radio_hs_watch(&sm, hal_millis());
@@ -341,7 +362,8 @@ static void radio_task(void *arg)
 				next_poll = now + period;
 			}
 		}
-		publish();
+		if (did)
+			publish();
 	}
 }
 
@@ -820,6 +842,14 @@ static const debuglink_air_core_t bench_core = { bench_enter, bench_leave, bench
 void radio_req_scan(uint8_t cmd) { post(RREQ_SCAN, cmd, 0); }
 void radio_req_scan_vfo(uint32_t lo_hz, uint32_t hi_hz) { post_pair(RREQ_SCAN_VFO, (int32_t)lo_hz, hi_hz, 0); }
 void radio_req_scan_dual(uint16_t pos) { post_pair(RREQ_SCAN, RSCAN_DUAL, pos, 0); }
+#if CONFIG_SCOPE
+// A stop must not be lost: the channel comes back with it
+void radio_req_scope(uint32_t lo_hz, uint32_t step_hz, uint16_t n)
+{
+	post_pair(RREQ_SCOPE, (int32_t)lo_hz, (step_hz & 0xFFFFFFu) | ((uint32_t)(n > 255u ? 255u : n) << 24),
+		  pdMS_TO_TICKS(50));
+}
+#endif
 bool radio_dtmf_ready(void)
 {
 	return dtmf_ready;

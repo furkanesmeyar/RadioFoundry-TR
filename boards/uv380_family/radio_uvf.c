@@ -1013,6 +1013,26 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
 	return rx_set(hz, bw, rx_tone, false);
 }
 
+#if CONFIG_SCOPE
+// The band scope's quick retune (hal_radio_t.rx_probe): the AT1846S's frequency and its receive state, nothing else,
+// in the band's front end the last rx() switched on (another band's needs rx(): its supply and filters). The reading
+// settles in about 2 ms (hardware-dm1701.md 5.9)
+static bool rx_probe(uint32_t hz)
+{
+	if (!r.rx_valid || r.tx_on || r.asleep || find_band(hz) == NULL || (hz >= UHF_MIN_HZ) != r.rx_uhf) {
+		return false;
+	}
+	uint32_t tune = rx_tune(hz);
+	count(at1846s_set_freq(&r.rf, tune, hz));
+	count(at1846s_set_state(&r.rf, AT1846S_STATE_RX));
+	r.rx_hz = hz;
+	r.rx_r05 = at1846s_r05(r.rf.spur, hz);
+	r.rx_tune_hz = tune;
+	r.rf_tuned_hz = tune;
+	return true;
+}
+#endif
+
 // Enter FM TX (hardware-dm1701.md 6): RX supplies off, HR_C6000 FM TX, AT1846S tuned with the receiver off and
 // switched straight to TX, APC drive, then PA enable 1, band select, PA enable 2
 static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_tone)
@@ -1376,6 +1396,9 @@ const hal_radio_t uvf_radio = {
 	.init = init,
 	.set_mode = set_mode,
 	.rx = rx,
+#if CONFIG_SCOPE
+	.rx_probe = rx_probe,
+#endif
 	.tx = tx,
 	.tx_off = tx_off,
 	.dmr_tx_end = stm32_hrc_dmr_tx_end,

@@ -47,6 +47,7 @@ typedef enum {
 	SCR_SATELLITE_TEXT,		// one 69-character TLE line
 	SCR_SIG_CHAIN,			// Settings > Signaling tones: one event's five steps (arg = sig_event_t)
 	SCR_MAP,			// Tools > Map (CONFIG_MAP): the map pack around our position
+	SCR_SCOPE,			// Tools > Scope (CONFIG_SCOPE): the band scope's spectrum and waterfall
 #if CONFIG_BACKLIGHT_TEST
 	SCR_BL_TEST,			// Settings > Advanced > Backlight tests
 #endif
@@ -118,7 +119,7 @@ typedef struct {
 	bool (*key)(const input_event_t *ev);		// screen keys before the list's own (true: used)
 	void (*draw)(void);				// own drawing instead of the list
 	void (*enter)(void);				// on push
-#if CONFIG_BACKLIGHT_TEST || CONFIG_SATELLITE_TLE
+#if CONFIG_BACKLIGHT_TEST || CONFIG_SATELLITE_TLE || CONFIG_SCOPE
 	void (*leave)(void);				// on leaving the stack (BACK, Home, replaced)
 #endif
 	const ui_filter_def_t *filter;			// SF_FILTER: the rows before filtering (NULL: not a filtered list)
@@ -153,6 +154,9 @@ void ui_aprs_open_station(const char *call);	// a heard station's page (SCR_APRS
 #endif
 #if CONFIG_MAP && CONFIG_APRS_RX
 void ui_map_show(const char *call);		// Tools > Map on a heard station, picked (ui_map.c)
+#endif
+#if CONFIG_SCOPE
+bool ui_scope_busy(void);			// the band scope runs: its screen redraws at the fast rate (ui_scope.c)
 #endif
 #if CONFIG_CONTACT_EDIT
 // The contact editor on a new contact for t: its ID, type and name (a talkgroup or ID as its name when it has none)

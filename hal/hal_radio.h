@@ -47,6 +47,10 @@ typedef struct {
 	// it (hrc_dmr_tx_end, stm32_hrc_dmr_tx_end). False: nothing done, the core calls tx_off(). NULL = always tx_off()
 	bool (*dmr_tx_end)(void);
 	void (*status)(radio_status_t *st);
+	// Optional (the band scope, CONFIG_SCOPE): move the receiver to hz as fast as the chip allows, keeping everything
+	// else the last rx() set up (bandwidth, mode, filters, supplies). False when it can't from here (another band's
+	// front end): the core calls rx() instead. The next rx() sets up everything again. NULL = rx() every time
+	bool (*rx_probe)(uint32_t hz);
 	// Speaker path (amp and mute) for received audio
 	void (*audio)(bool on);
 	// Optional: keep the speaker silent while audio() stays on, for a mute that must not stop the FM receive audio

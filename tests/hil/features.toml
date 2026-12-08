@@ -577,6 +577,11 @@ spec = "docs/spec/ui.md"
 switch = "LANG_DEFAULT_TR"
 spec = "docs/spec/ui.md"
 
+[feature.scope]
+switch = "SCOPE"
+spec = "docs/spec/scope.md"
+source = ["core/radio/scope.c", "core/ui/ui_scope.c"]
+
 [feature.map]
 switch = "MAP"
 spec = "docs/spec/map.md"

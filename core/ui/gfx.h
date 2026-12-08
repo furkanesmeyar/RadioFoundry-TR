@@ -82,6 +82,9 @@ void gfx_rows_take(int from, int to);	// rows from..to (inclusive) sent: unmarke
 void gfx_rows_mark_all(void);		// a new reader: every row
 #endif
 void gfx_fill(int x, int y, int w, int h, color_t c);
+// Move rows y .. y + h - n - 1 of the screen down by n rows, the whole width; rows y .. y + n - 1 keep what they held
+// (the caller draws there). A waterfall scrolls without a copy of its own (CONFIG_SCOPE)
+void gfx_scroll_down(int y, int h, int n);
 void gfx_clear(color_t c);
 void gfx_hline(int x, int y, int w, color_t c);
 void gfx_vline(int x, int y, int h, color_t c);

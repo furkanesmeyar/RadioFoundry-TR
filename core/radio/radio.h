@@ -552,6 +552,9 @@ typedef struct {
 	// bcast_fault: the receiver didn't answer or refused the frequency
 	bool bcast;
 	bool bcast_fault;
+#if CONFIG_SCOPE
+	bool scope;		// the band scope has the receiver (radio_req_scope): no reception, no scan, PTT ends it
+#endif
 	uint32_t bcast_khz;		// what the receiver reports it is tuned to, for the debug link (0 = not playing)
 #if CONFIG_DMR
 	radio_dmr_view_t dmr;
@@ -746,6 +749,12 @@ typedef enum { RSCAN_STOP, RSCAN_ZONE, RSCAN_VFO, RSCAN_DUAL, RSCAN_CANCEL, RSCA
 void radio_req_scan(uint8_t cmd);		// radio_scan_cmd_t; TOGGLE: stop if scanning, else zone (or VFO in the VFO)
 void radio_req_scan_vfo(uint32_t lo_hz, uint32_t hi_hz);
 void radio_req_scan_dual(uint16_t pos);		// the current channel (selected) and zone position pos
+#if CONFIG_SCOPE
+// The band scope (scope.h, docs/spec/scope.md): sweep n points from lo_hz in step_hz (moved inside one band of the
+// board when they cross its edge), or n = 0 to stop and give the receiver back to the channel. Refused while
+// transmitting or a hotspot
+void radio_req_scope(uint32_t lo_hz, uint32_t step_hz, uint16_t n);
+#endif
 // Dual watch (CONFIG_DUAL_WATCH; docs/spec/radio-features.md 2.1): the receiver alternates between two channels, each
 // a channel of any zone or the VFO (its own settings). ref[sel] is the selected one: PTT retunes to it, transmits,
 // and the watch goes on after. Asking again with the same pair only changes the selection. NULL: stop on the

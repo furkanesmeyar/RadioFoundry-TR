@@ -673,6 +673,12 @@ until measured for the pair. A new digit only rewrites 0x35 and 0x36.
 | 0x49 = 0x0C15 | th_h_sq = 0x18, th_l_sq = 0x15 (hardware squelch thresholds, 1 dB units) |
 
 Conversion to dBm (measured): UHF dBm = rssi - 151; VHF dBm = -164 + rssi x 32 / 27.
+
+Settling after a retune (bench, 2026-12-08, the debug link's CHIP_REG hand tune of 5.12 and reads of 0x1B at 0.7 ms
+intervals): the first reading is low (9-19), the plateau comes about 2 ms after the frequency write, then the reading
+drifts by a few dB over the next 10 ms. The noise floor reads 41-45 on UHF (about -108 dBm), 54 at 145.5 MHz, moving
+1-2 dB from read to read. The band scope steps a point every 4 ms ([scope.md](scope.md)); its quick retune
+(`rx_probe`, radio_uvf.c) writes the frequency and the receive state only, inside the band's front end.
 The same formulas apply to noise_db. A software squelch on noise_db works well: carrier present when noise_db is below a
 threshold (RadioFoundry: 70 minus 3 per squelch step, 3 dB hysteresis), sampled every 25 ms.
 

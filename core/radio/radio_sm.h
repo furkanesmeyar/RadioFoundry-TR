@@ -203,6 +203,7 @@ typedef enum {
 #if CONFIG_RADIO_DETOUR
 	RREQ_DETOUR,		// a detour: arg RADIO_DETOUR_MARK (arg2: backstop ms) or _RETURN
 #endif
+	RREQ_SCOPE,		// the band scope (CONFIG_SCOPE): arg low Hz, arg2 step Hz (bits 23:0) | points << 24, 0 = stop
 	// New request types go above
 
 	RREQ_COUNT		// KEEP LAST: sizes req_flags[] (radio_sm.c)
@@ -380,6 +381,9 @@ typedef struct {
 	bool p25_req;			// PTT on a trunked channel: a voice request waits for its grant
 	bool p25_talk;			// the transmission runs on the voice channel granted to us
 #endif
+#endif
+#if CONFIG_SCOPE
+	bool scope_on;			// the band scope has the receiver (RREQ_SCOPE; scope.h)
 #endif
 #if CONFIG_AIR_RAW
 	bool air_bench;			// the debug link's air interface bench has the modem (RREQ_AIR_BENCH)
@@ -655,6 +659,12 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms);
 
 // Every RADIO_TICK_MS: the DMR call stack (poll, PTT keying, TX done, the DMR view). Nothing without CONFIG_DMR
 void radio_sm_tick(radio_sm_t *sm, uint32_t now_ms);
+#if CONFIG_SCOPE
+// The band scope (scope.h): whether it has the receiver, and one point (the level of the frequency tuned last, the
+// next one tuned), every SCOPE_STEP_MS from the radio task while it does
+bool radio_sm_scope_active(const radio_sm_t *sm);
+void radio_sm_scope_step(radio_sm_t *sm, uint32_t now_ms);
+#endif
 
 // Hotspot frequencies the board can use: RX in a band, TX in a band that allows transmit (the amateur band plan does
 // not apply, docs/spec/gotchas.md 8.7)

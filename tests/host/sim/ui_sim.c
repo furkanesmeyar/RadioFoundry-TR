@@ -88,6 +88,7 @@
 #include "ui/ui_app.h"
 #include "ui/ui_svc.h"
 #include "ui/ui_nav.h"
+#include "radio/scope.h"
 #include "input/input.h"
 #include "hostlink/hostlink.h"
 #include "hotspot/hotspot.h"
@@ -1100,6 +1101,10 @@ void storage_lock(void) { }
 void storage_unlock(void) { }
 
 static radio_view_t view;
+#if CONFIG_SCOPE
+static uint32_t sim_scope_at;	// the band scope's next point to read (radio_req_scope)
+static uint16_t sim_scope_n;
+#endif
 static void load_channel(void);
 static ui_dual_ref_t sim_dual[2];
 
@@ -1575,6 +1580,56 @@ void radio_req_vfo_set(uint32_t hz)
 	view.ch.tx_hz = vfo_tx_hz;
 	changed();
 }
+#if CONFIG_SCOPE
+// The band scope: as the radio core, a sweep at once and another every SIM_SCOPE_MS (step), over a made-up band: a
+// floor near -112 dBm, a strong carrier at 433.500 MHz, a weak one at 434.200 and one at 432.800 that comes and goes
+#define SIM_SCOPE_MS	500u
+static uint32_t sim_scope_next;
+
+static int16_t sim_scope_dbm(uint32_t hz)
+{
+	static const struct { uint32_t hz; int16_t dbm; bool blinks; } sig[] = {
+		{ 433500000u, -70, false }, { 434200000u, -96, false }, { 432800000u, -86, true },
+	};
+	int16_t v = (int16_t)(-112 + (int)((hz / 6250u * 2654435761u) >> 30));	// 0..3 dB of steady "noise"
+	for (unsigned i = 0; i < sizeof sig / sizeof sig[0]; i++) {
+		if (sig[i].blinks && (now_ms / 2000u) % 2u)
+			continue;
+		uint32_t d = hz > sig[i].hz ? hz - sig[i].hz : sig[i].hz - hz;
+		int16_t s = d <= 6000u ? sig[i].dbm : d <= 15000u ? (int16_t)(sig[i].dbm - 12) : d <= 30000u ?
+			(int16_t)(sig[i].dbm - 24) : -200;
+		v = s > v ? s : v;
+	}
+	return v;
+}
+
+static void sim_scope_sweep(void)
+{
+	for (uint16_t i = 0; scope_running() && i < sim_scope_n; i++)
+		sim_scope_at = scope_level(sim_scope_dbm(sim_scope_at));
+}
+
+void radio_req_scope(uint32_t lo_hz, uint32_t step_hz, uint16_t n)
+{
+	if (n == 0) {
+		scope_stop();
+		if (view.scope) {
+			view.scope = false;
+			changed();
+		}
+		return;
+	}
+	if (view.state == RS_TX || view.hotspot)
+		return;
+	sim_scope_at = scope_start(lo_hz, step_hz, n);
+	sim_scope_n = n > SCOPE_MAX_POINTS ? SCOPE_MAX_POINTS : n;
+	view.scope = true;
+	view.scan = 0;
+	sim_scope_sweep();
+	sim_scope_next = now_ms + SIM_SCOPE_MS;
+	changed();
+}
+#endif
 void radio_req_vfo_tx(uint32_t hz)
 {
 	if (!view.vfo || sim_tx_band(hz ? hz : vfo_rx_hz) < 0)
@@ -2663,6 +2718,12 @@ void sim_set_tick_hook(void (*hook)(uint32_t now_ms)) { tick_hook = hook; }
 static void step(void)
 {
 	now_ms += TICK_MS;
+#if CONFIG_SCOPE
+	if (view.scope && now_ms >= sim_scope_next) {
+		sim_scope_next = now_ms + SIM_SCOPE_MS;
+		sim_scope_sweep();
+	}
+#endif
 	if (view.state == RS_TX)
 		view.tx_elapsed_ms += TICK_MS;
 	if (ptt_up_at && now_ms >= ptt_up_at) {
@@ -2815,6 +2876,9 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	hotspot_on = rx_on = usb_net = usb_up = false;
 	board.netif = &sim_netif;
 	aprs_sim_reset();
+#if CONFIG_SCOPE
+	scope_stop();		// view is cleared with the rest: the band scope ends with it
+#endif
 #if CONFIG_DMR_TRUNK
 	t3_tagged = false;
 	memset(&view.t3, 0, sizeof view.t3);

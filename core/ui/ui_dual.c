@@ -1097,6 +1097,10 @@ __attribute__((noinline)) bool ui_dual_tick(const radio_view_t *v, uint32_t now)
 		return resume_poll(d, v) || adopt_poll(d, v);
 	if (v->hotspot)
 		return false;	// the host has the radio; the watch comes back after
+#if CONFIG_SCOPE
+	if (v->scope)
+		return false;	// the band scope has the receiver: the watch comes back when it ends, as after a hotspot
+#endif
 	if (stop_asked && v->scan != 3 /* SCAN_DUAL */) {
 		stop(false);
 		return true;

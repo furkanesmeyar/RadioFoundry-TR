@@ -1124,28 +1124,36 @@ static const flow_t flows[] = {
 	{ "G GPS grid page", "ok 6 2", "4", "shows=FN42li", 1, false },
 	{ "G GPS pages wrap", "ok 6 2", "up down", "shows=Status", 2, false },
 	// Tools > Map (CONFIG_MAP, ui_map.c): the last tool, without a number; the pack is tests/data/map's (make builds it)
-	{ "M map opens on our position", "mappack:out/map_test.rfmap gpsat:39.93,32.85", "ok 6 up ok",
-	  "screen=map shows=(c)OSM shows=Test", 4, false },
-	{ "M map zooms and moves", "mappack:out/map_test.rfmap gpsat:39.93,32.85 ok 6 up ok", "up up down 2 4 6 8 5 0",
+	{ "M map opens on our position", "mappack:out/map_test.rfmap gpsat:39.93,32.85", "ok 6 up up ok",
+	  "screen=map shows=(c)OSM shows=Test", 5, false },
+	{ "M map zooms and moves", "mappack:out/map_test.rfmap gpsat:39.93,32.85 ok 6 up up ok", "up up down 2 4 6 8 5 0",
 	  "screen=map", 9, false },
 	// The APRS layer: # picks the station nearest the middle and the strip names it, OK opens its page, which has
 	// Show on map; 7 hides the layer
 	{ "M map picks an APRS station", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprsat:TA2ABC-9,39.94,32.86,/> "
-	  "ok 6 up ok", "ctx", "screen=map shows=TA2ABC-9 shows=OK_open", 1, false },
+	  "ok 6 up up ok", "ctx", "screen=map shows=TA2ABC-9 shows=OK_open", 1, false },
 	{ "M map opens the picked station", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprsat:TA2ABC-9,39.94,32.86,/> "
-	  "ok 6 up ok ctx", "ok", "screen=aprs-station shows=Show_on_map", 1, false },
+	  "ok 6 up up ok ctx", "ok", "screen=aprs-station shows=Show_on_map", 1, false },
 	{ "M station page back to the map", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprsat:TA2ABC-9,39.94,32.86,/> "
-	  "ok 6 up ok ctx ok", "down ok", "screen=map shows=TA2ABC-9", 2, false },
+	  "ok 6 up up ok ctx ok", "down ok", "screen=map shows=TA2ABC-9", 2, false },
 	{ "M map Back lets go of the station first", "mappack:out/map_test.rfmap gpsat:39.93,32.85 "
-	  "aprsat:TA2ABC-9,39.94,32.86,/> ok 6 up ok ctx", "back", "screen=map hides=OK_open", 1, false },
+	  "aprsat:TA2ABC-9,39.94,32.86,/> ok 6 up up ok ctx", "back", "screen=map hides=OK_open", 1, false },
 	{ "M map hides the stations", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprsat:TA2ABC-9,39.94,32.86,/> "
-	  "ok 6 up ok", "7", "screen=map hides=TA2ABC-9 toast=APRS_stations_hidden", 1, false },
-	{ "M map without stations", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprs:evict ok 6 up ok", "ctx",
+	  "ok 6 up up ok", "7", "screen=map hides=TA2ABC-9 toast=APRS_stations_hidden", 1, false },
+	{ "M map without stations", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprs:evict ok 6 up up ok", "ctx",
 	  "toast=No_APRS_stations_with_a_position", 1, false },
 	// A long 5 makes the middle of the screen the fixed position (map_lonlat back from map_world: within 2e-6 degree)
-	{ "M map long 5 sets the fixed position", "mappack:out/map_test.rfmap gpsat:39.93,32.85 ok 6 up ok", "long:5",
+	{ "M map long 5 sets the fixed position", "mappack:out/map_test.rfmap gpsat:39.93,32.85 ok 6 up up ok", "long:5",
 	  "screen=map pos_lat=399299984 pos_lon=328499999 toast=Fixed_position_set_here", 1, false },
-	{ "M map without a pack says how to load one", "mappack:", "ok 6 up ok", "screen=map shows=No_map_loaded", 4,
+	// Tools > Scope (CONFIG_SCOPE, ui_scope.c): the simulated band has a carrier at 433.500 MHz; OK tunes the VFO to the
+	// strongest, Back gives the receiver back
+	{ "S scope sweeps around the channel", "dlvfo:433500000 ok 6 up ok", "wait:1500",
+	  "screen=scope shows=433.500_-70", 1, false },
+	{ "S scope OK listens to the strongest in the VFO", "dlvfo:434100000 ok 6 up ok wait:1500", "ok",
+	  "screen=home vfo=1 freq=433500000", 1, false },
+	{ "S scope narrower span", "dlvfo:433500000 ok 6 up ok wait:1000", "up wait:1500", "screen=scope shows=1_MHz", 2,
+	  false },
+	{ "M map without a pack says how to load one", "mappack:", "ok 6 up up ok", "screen=map shows=No_map_loaded", 5,
 	  false },
 	{ "A KISS on USB", "ok 6 8", "up up up up ok", "aprs_kiss=1", 5, false },
 	// SSID: the last row (set once); OK steps up and wraps, a long OK steps back

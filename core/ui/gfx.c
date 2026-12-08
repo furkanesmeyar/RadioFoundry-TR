@@ -383,6 +383,15 @@ color_t gfx_palette(uint8_t i)
 	return 0;
 }
 
+void gfx_scroll_down(int y, int h, int n)
+{
+	if (y < 0 || h <= 0 || n <= 0 || n >= h || y + h > vh)
+		return;
+	uint8_t *fb = (uint8_t *)fb_words;
+	int py = oy + y;
+	memmove(fb + (size_t)(py + n) * (size_t)stride, fb + (size_t)py * (size_t)stride, (size_t)(h - n) * (size_t)stride);
+}
+
 void gfx_hline(int x, int y, int w, color_t c) { gfx_fill(x, y, w, 1, c); }
 void gfx_vline(int x, int y, int h, color_t c) { gfx_fill(x, y, 1, h, c); }
 

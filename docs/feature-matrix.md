@@ -163,6 +163,7 @@ is `tools/bringup.py list --radio <id>`.
 | `lang_default_it` | off | off | off | off | off | off | off | ✕ |
 | `lang_default_fr` | off | off | off | off | off | off | off | off |
 | `lang_default_tr` | off | not recorded | off | off | off | off | off | off |
+| `scope` | off | not recorded | off | off | off | off | off | off |
 | `map` | off | not recorded | off | off | off | off | off | off |
 | `lang_default_zh` | off | off | ✕ | ✕ | ✕ | off | off | ✕ |
 | `radio_controls` | not recorded | not recorded | not recorded | pass (seed) | not recorded | not recorded | pass, needs re-run | partial, needs re-run |
@@ -273,6 +274,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | `LANG_DEFAULT_TR` | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
 | `LANG_DEFAULT_ZH` | ○ | ○ | ✕ | ✕ | ✕ | ○ | ○ | ✕ |
 | `MAP` | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
+| `SCOPE` | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
 | `UI_COLOR` | ● | ● | ✕ | ● | ● | ● | ✕ | ✕ |
 | `UI_SETTINGS` | ● | ● | ● | ● | ● | ● | ● | ✕ |
 | `SCAN` | ● | ● | ● | ● | ● | ● | ● | ● |
@@ -455,6 +457,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | Start in French | `LANG_DEFAULT_FR` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_FR`) |
 | Start in Turkish | `LANG_DEFAULT_TR` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_TR`) |
 | Map | `MAP` | 17,756 | — | Tools > Map and the MAP debug link command ([map.md](spec/map.md)); the pack lives in the data flash (768 KB area on the DM-1701). RAM: about 1.8 KB on the DM-1701 |
+| Band scope | `SCOPE` | 3,188 | — | Tools > Scope: a swept spectrum and waterfall ([scope.md](spec/scope.md)); only while its screen is open. RAM: about 590 B on the DM-1701 |
 | Start in Chinese | `LANG_DEFAULT_ZH` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_ZH`) |
 
 ## Storage

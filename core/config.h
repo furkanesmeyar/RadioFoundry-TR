@@ -187,6 +187,10 @@
 #ifndef CONFIG_FONT_BIG
 #define CONFIG_FONT_BIG			CONFIG_FONT_AA
 #endif
+// Tools > Scope (docs/spec/scope.md): the band scope, core/radio/scope.c and core/ui/ui_scope.c
+#ifndef CONFIG_SCOPE
+#define CONFIG_SCOPE			0
+#endif
 // Tools > Map (docs/spec/map.md): the map pack screen; core/map reads the pack, core/ui/map_draw.c draws it
 #ifndef CONFIG_MAP
 #define CONFIG_MAP			0

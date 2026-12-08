@@ -8,6 +8,7 @@
 #include "board.h"
 #include "radio/radio_sm.h"
 #include "radio/tones.h"
+#include "radio/scope.h"
 #include "settings/settings.h"
 #include "config.h"
 #include "hal_dtmf.h"
@@ -140,6 +141,14 @@ enum { AIR_HEARD_NONE, AIR_HEARD_PENDING, AIR_HEARD_PLAYED, AIR_HEARD_OTHER };
 #endif
 
 static const uint32_t vfo_start_hz[] = { 146520000, 145500000, 446000000, 433500000 };
+
+// The band scope has the receiver (RREQ_SCOPE): no reload, no squelch, scan or APRS until it gives it back
+#if CONFIG_SCOPE
+#define SCOPE_HELD(sm)		((sm)->scope_on)
+static void scope_leave(radio_sm_t *sm, uint32_t now_ms);
+#else
+#define SCOPE_HELD(sm)		false
+#endif
 
 // Used ahead of their definitions by the emergency and trunking code
 static void ptt_down(radio_sm_t *sm, uint32_t now_ms);
@@ -6993,6 +7002,9 @@ static void ptt_down(radio_sm_t *sm, uint32_t now_ms)
 	if (sm->ptt) {
 		return;
 	}
+#if CONFIG_SCOPE
+	scope_leave(sm, now_ms);	// PTT gives the receiver back to the channel first, and talks there
+#endif
 #if CONFIG_DMR_TRUNK
 	if (sm->t3_fb == 2) {
 		t3_to_fallback(sm, now_ms);	// looking for the TSCC from the fallback channel: PTT talks on the fallback
@@ -9424,10 +9436,130 @@ static void bench_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_m
 }
 #endif
 
+#if CONFIG_SCOPE
+// The span inside the band that holds its middle (moved, not cut, when it crosses an edge); false when no band holds
+// the middle or the span is wider than that band
+static bool scope_fit(uint32_t *lo, uint32_t step, uint16_t n)
+{
+	uint32_t span = step * (uint32_t)(n - 1u), mid = *lo + span / 2u;
+	for (uint8_t i = 0; i < board_band_count(); i++) {
+		const band_t *b = &board.bands[i];
+		if (mid < b->lo_hz || mid > b->hi_hz)
+			continue;
+		if (span > b->hi_hz - b->lo_hz)
+			return false;
+		if (*lo < b->lo_hz)
+			*lo = b->lo_hz;
+		if (*lo + span > b->hi_hz)
+			*lo = b->hi_hz - span;
+		return true;
+	}
+	return false;
+}
+
+// Tune a point: the board's quick retune where it has one and can, else the whole receive set-up
+static void scope_tune(uint32_t hz)
+{
+	static const subtone_t none = { TONE_NONE, 0 };
+	if (board.radio->rx_probe != NULL && board.radio->rx_probe(hz))
+		return;
+	(void)board.radio->rx(hz, RADIO_BW_12K5, &none);
+}
+
+// Take the receiver: the scan and a reception end, the DMR stack lets go, the board in FM with the speaker shut (no
+// state but idle drives it). Again while it runs: a new span
+static void scope_enter(radio_sm_t *sm, uint32_t lo, uint32_t step, uint16_t n, uint32_t now_ms)
+{
+	static const subtone_t none = { TONE_NONE, 0 };
+	bool keyed = false;
+#if CONFIG_DMR
+	keyed = sm->dmr_keyed;
+#endif
+	if (sm->hotspot || sm->ptt || sm->view.state == RS_TX || keyed || BENCH_HELD(sm) || step == 0 || n < 2 ||
+	    !scope_fit(&lo, step, n)) {
+		return;
+	}
+	if (!sm->scope_on) {
+#if CONFIG_SFR_CWID
+		cw_cancel(sm);
+#endif
+		scan_stop(sm, false, now_ms);
+		end_reception(sm, now_ms);
+#if CONFIG_BCAST_FM
+		bcast_power(sm, false);
+		sm->view.bcast = sm->view.bcast_fault = false;
+#endif
+		if (sm->board_mode == RADIO_MODE_DMR) {
+			dmr_end(sm);
+		}
+		if (sm->board_mode != RADIO_MODE_FM) {
+			sm->board_mode = RADIO_MODE_FM;
+			board.radio->set_mode(RADIO_MODE_FM);
+		}
+		sm->scope_on = true;
+		sm->view.scope = true;
+		sm->view.state = RS_IDLE;
+	}
+	(void)board.radio->rx(scope_start(lo, step, n), RADIO_BW_12K5, &none);	// the whole set-up once
+	outputs(sm);
+	changed(sm);
+}
+
+static void scope_leave(radio_sm_t *sm, uint32_t now_ms)
+{
+	if (!sm->scope_on) {
+		return;
+	}
+	scope_stop();
+	sm->scope_on = false;
+	sm->view.scope = false;
+	tune(sm, now_ms);	// the channel again, with its mode and squelch
+	changed(sm);
+}
+
+bool radio_sm_scope_active(const radio_sm_t *sm)
+{
+	return sm->scope_on;
+}
+
+void radio_sm_scope_step(radio_sm_t *sm, uint32_t now_ms)
+{
+	(void)now_ms;
+	if (!sm->scope_on) {
+		return;
+	}
+	radio_status_t st;
+	board.radio->status(&st);
+	uint32_t hz = scope_level(st.rssi_dbm);
+	if (hz != 0) {
+		scope_tune(hz);
+	}
+}
+#endif
+
 void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 {
 	sm->led_now = now_ms;
 	uint8_t flags = req->type < RREQ_COUNT ? req_flags[req->type] : 0;
+#if CONFIG_SCOPE
+	if (req->type == RREQ_SCOPE) {
+		uint16_t n = (uint16_t)(req->arg2 >> 24);
+		if (n == 0) {
+			scope_leave(sm, now_ms);
+		} else {
+			scope_enter(sm, (uint32_t)req->arg, req->arg2 & 0xFFFFFFu, n, now_ms);
+		}
+		return;
+	}
+	// The scope's screen asks for nothing else while it runs; a request from elsewhere waits for it to end, but beeps,
+	// the volume and the settings go on, and switching off gives the receiver back first
+	if (sm->scope_on && (flags & RQ_ALERT) == 0 && req->type != RREQ_SETTINGS) {
+		if (req->type != RREQ_POWER_OFF) {
+			return;
+		}
+		scope_leave(sm, now_ms);
+	}
+#endif
 	if ((flags & (RQ_ALERT | RQ_KEEP_APRS)) == 0) {
 		aprs_rf_abort(sm, now_ms);	// the user does something: an APRS transmission gives way
 	}
@@ -9986,12 +10118,18 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
 	}
 	// codeplug_serial() before zone_edit_busy(): a zone write that moved indexes has its log entry by then
 	if ((sm->reload_pending || codeplug_serial() != sm->codeplug_serial || ZONES_MOVED(sm)) && !ZONE_WRITE_BUSY() &&
-	    !sm->hotspot && !BENCH_HELD(sm) && !sm->ptt && sm->view.state != RS_TX) {
+	    !sm->hotspot && !BENCH_HELD(sm) && !SCOPE_HELD(sm) && !sm->ptt && sm->view.state != RS_TX) {
 		reload(sm, now_ms);
 		persist(sm, now_ms);
 	}
 	follow_volume(sm);
 	battery_poll(sm, now_ms);
+#if CONFIG_SCOPE
+	if (sm->scope_on) {
+		outputs(sm);
+		return;		// the scope has the receiver: no squelch, scan, APRS beacon or battery saving
+	}
+#endif
 #if CONFIG_RADIO_DETOUR
 	detour_poll(sm, now_ms);
 #endif

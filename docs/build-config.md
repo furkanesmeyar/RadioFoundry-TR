@@ -200,6 +200,7 @@ below are for an STM32F4 radio.
 | `CONFIG_LANG_DEFAULT_FR` | n | The radio starts in French, as `CONFIG_LANG_DEFAULT_ES`. Needs `CONFIG_LANG_FR` |
 | `CONFIG_LANG_DEFAULT_TR` | n | The radio starts in Turkish, as `CONFIG_LANG_DEFAULT_ES`. Needs `CONFIG_LANG_TR` |
 | `CONFIG_MAP` | n | Tools > Map: a map pack in the board's map area, drawn in the OpenStreetMap style around our position; `tools/mapbuild.py` builds packs, `tools/rfmap.py` loads them ([map.md](spec/map.md)). Needs a board with a map area |
+| `CONFIG_SCOPE` | n | Tools > Scope: the band scope, a spectrum and a waterfall of a span the receiver steps across while its screen is open, no reception meanwhile ([scope.md](spec/scope.md)). A board's `hal_radio_t.rx_probe` makes it faster |
 | `CONFIG_LANG_DEFAULT_ZH` | n | The radio starts in Chinese, as `CONFIG_LANG_DEFAULT_ES`. Needs `CONFIG_LANG_ZH` |
 | `CONFIG_CJK_GLYPHS` | `CONFIG_LANG_ZH` | The CJK glyph table (`core/ui/cjk_font_data.c`, built by `tools/cjkfont.py`; the face's ~128 KB rodata). Off while `CONFIG_LANG_ZH` stays on keeps the translated Chinese menus but drops the glyphs, for a board too small to show Chinese (it draws boxes for any Chinese). Needs `CONFIG_LANG_ZH` |
 | `CONFIG_UI_COLOR` | y (n on a monochrome radio) | color screen settings: Theme, Highlight color and Filled status bar in Settings > Display (`docs/spec/ui.md` 5, 8). Off: no such rows, the dark theme's colors. About 600 B; off for radios whose only screen is monochrome |
