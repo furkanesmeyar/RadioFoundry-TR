@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // STM32F4 platform services for boards built on it
 #ifndef PLATFORM_STM32F4_H
 #define PLATFORM_STM32F4_H
@@ -33,6 +34,9 @@ void stm32_sysboot_check(void);
 void stm32_irq_stack_fill(void);
 void stm32_irq_stack_check(void);
 uint32_t stm32_irq_stack_free(void);
+// The real-time clock (rtc.c, CONFIG_CLOCK; hal_system_t.rtc_get / rtc_set)
+bool stm32_rtc_get(hal_datetime_t *t);
+bool stm32_rtc_set(const hal_datetime_t *t);
 // Optional board hook, called before the ROM bootloader entry: the board's reset-time pin levels (power latch high,
 // transmitter off). Weak default does nothing
 void board_sysboot_prepare(void);

@@ -1095,6 +1095,71 @@ msgctxt "HINT_OK_CHOOSE_BACK"
 msgid "OK choose  Back"
 msgstr "OK 选  返回"
 
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_DATE"
+msgid "Date (UTC)"
+msgstr "日期 (UTC)"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_TIME"
+msgid "Time (UTC)"
+msgstr "时间 (UTC)"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_OFFSET"
+msgid "Time zone"
+msgstr "时区"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_LOCAL"
+msgid "Local time"
+msgstr "本地时间"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_SOURCE"
+msgid "Set by"
+msgstr "来源"
+
+#: core/ui/ui_clock.c core/ui/ui_menus.c core/ui/ui_position.c
+msgctxt "VALUE_NOT_SET"
+msgid "Not set"
+msgstr "未设置"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_SOURCE_RTC"
+msgid "Kept"
+msgstr "已保持"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_SOURCE_PC"
+msgid "Computer"
+msgstr "电脑"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_SOURCE_MANUAL"
+msgid "By hand"
+msgstr "人工"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_TOAST_DATE_FIRST"
+msgid "Set the date first"
+msgstr "请先设置日期"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_TOAST_INVALID"
+msgid "Not a valid date or time"
+msgstr "日期或时间无效"
+
+#: core/ui/ui_clock.c core/ui/ui_menus.c
+msgctxt "SET_ROW_CLOCK"
+msgid "Clock"
+msgstr "时钟"
+
+#: core/ui/ui_clock.c core/ui/ui_menus.c core/ui/ui_position.c
+msgctxt "HINT_OK_CHANGE_BACK"
+msgid "OK change  Back"
+msgstr "OK 改  返回"
+
 #: core/ui/ui_dual.c core/ui/ui_screens.c
 msgctxt "HOME_CHIP_AIR_BAND_AM"
 msgid "Air Band AM"
@@ -3105,11 +3170,6 @@ msgctxt "MYID_LABEL_DMR_ID"
 msgid "DMR ID"
 msgstr "DMR ID"
 
-#: core/ui/ui_menus.c core/ui/ui_position.c
-msgctxt "VALUE_NOT_SET"
-msgid "Not set"
-msgstr "未设置"
-
 #: core/ui/ui_menus.c
 msgctxt "MYID_LABEL_RADIO_NAME"
 msgid "Radio name"
@@ -4535,11 +4595,6 @@ msgctxt "SET_TOAST_SAVED_AS_YOU_CHANGE"
 msgid "Settings are saved as you change them"
 msgstr "设置更改即保存"
 
-#: core/ui/ui_menus.c core/ui/ui_position.c
-msgctxt "HINT_OK_CHANGE_BACK"
-msgid "OK change  Back"
-msgstr "OK 改  返回"
-
 #: core/ui/ui_menus.c
 msgctxt "RESET_ROW_KEEP"
 msgid "No, keep settings"
@@ -4684,6 +4739,11 @@ msgstr "纬度"
 msgctxt "POS_LABEL_LONGITUDE"
 msgid "Longitude"
 msgstr "经度"
+
+#: core/ui/ui_position.c
+msgctxt "POS_LABEL_ALTITUDE"
+msgid "Altitude"
+msgstr "海拔"
 
 #: core/ui/ui_position.c
 msgctxt "POS_TOAST_RANGE"

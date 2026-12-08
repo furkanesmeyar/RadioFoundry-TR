@@ -583,6 +583,11 @@ switch = "SCOPE"
 spec = "docs/spec/scope.md"
 source = ["core/radio/scope.c", "core/ui/ui_scope.c"]
 
+[feature.clock]
+switch = "CLOCK"
+spec = "docs/spec/clock.md"
+source = ["core/clock", "core/ui/ui_clock.c", "core/debuglink/debuglink_clock.c"]
+
 [feature.map]
 switch = "MAP"
 spec = "docs/spec/map.md"

@@ -1093,6 +1093,71 @@ msgctxt "HINT_OK_CHOOSE_BACK"
 msgid "OK choose  Back"
 msgstr "OK scegli  Indietro"
 
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_DATE"
+msgid "Date (UTC)"
+msgstr "Data (UTC)"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_TIME"
+msgid "Time (UTC)"
+msgstr "Ora (UTC)"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_OFFSET"
+msgid "Time zone"
+msgstr "Fuso orario"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_LOCAL"
+msgid "Local time"
+msgstr "Ora locale"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_SOURCE"
+msgid "Set by"
+msgstr "Origine"
+
+#: core/ui/ui_clock.c core/ui/ui_menus.c core/ui/ui_position.c
+msgctxt "VALUE_NOT_SET"
+msgid "Not set"
+msgstr "Non impostato"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_SOURCE_RTC"
+msgid "Kept"
+msgstr "Conservata"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_SOURCE_PC"
+msgid "Computer"
+msgstr "Computer"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_SOURCE_MANUAL"
+msgid "By hand"
+msgstr "A mano"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_TOAST_DATE_FIRST"
+msgid "Set the date first"
+msgstr "Prima la data"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_TOAST_INVALID"
+msgid "Not a valid date or time"
+msgstr "Data o ora non valida"
+
+#: core/ui/ui_clock.c core/ui/ui_menus.c
+msgctxt "SET_ROW_CLOCK"
+msgid "Clock"
+msgstr "Orologio"
+
+#: core/ui/ui_clock.c core/ui/ui_menus.c core/ui/ui_position.c
+msgctxt "HINT_OK_CHANGE_BACK"
+msgid "OK change  Back"
+msgstr "OK cambia  Indietro"
+
 #: core/ui/ui_dual.c core/ui/ui_screens.c
 msgctxt "HOME_CHIP_AIR_BAND_AM"
 msgid "Air Band AM"
@@ -3103,11 +3168,6 @@ msgctxt "MYID_LABEL_DMR_ID"
 msgid "DMR ID"
 msgstr "ID DMR"
 
-#: core/ui/ui_menus.c core/ui/ui_position.c
-msgctxt "VALUE_NOT_SET"
-msgid "Not set"
-msgstr "Non impostato"
-
 #: core/ui/ui_menus.c
 msgctxt "MYID_LABEL_RADIO_NAME"
 msgid "Radio name"
@@ -4533,11 +4593,6 @@ msgctxt "SET_TOAST_SAVED_AS_YOU_CHANGE"
 msgid "Settings are saved as you change them"
 msgstr "Le impostazioni si salvano al cambio"
 
-#: core/ui/ui_menus.c core/ui/ui_position.c
-msgctxt "HINT_OK_CHANGE_BACK"
-msgid "OK change  Back"
-msgstr "OK cambia  Indietro"
-
 #: core/ui/ui_menus.c
 msgctxt "RESET_ROW_KEEP"
 msgid "No, keep settings"
@@ -4682,6 +4737,11 @@ msgstr "Latitudine"
 msgctxt "POS_LABEL_LONGITUDE"
 msgid "Longitude"
 msgstr "Longitudine"
+
+#: core/ui/ui_position.c
+msgctxt "POS_LABEL_ALTITUDE"
+msgid "Altitude"
+msgstr "Altitudine"
 
 #: core/ui/ui_position.c
 msgctxt "POS_TOAST_RANGE"

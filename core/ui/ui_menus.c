@@ -68,6 +68,7 @@ extern const ui_scr_def_t ui_map_screen;	// ui_map.c
 #endif
 #if CONFIG_SCOPE
 extern const ui_scr_def_t ui_scope_screen;	// ui_scope.c
+extern const ui_scr_def_t ui_clock_screen;	// ui_clock.c
 #endif
 #if CONFIG_SATELLITE_TLE
 extern const ui_scr_def_t ui_satellite_screen;	// ui_satellite.c
@@ -6599,7 +6600,7 @@ static const ui_scr_def_t tools_screen = {
 
 typedef enum { ST_TOGGLE, ST_LIST, ST_NUMBER, ST_ACTION } set_type_t;
 enum { SA_DIAG, SA_FIRMWARE, SA_CODEPLUG, SA_RESET, SA_MY_RADIO, SA_CRASH, SA_LANGUAGE, SA_HARDWARE, SA_FIXED_POS,
-	SA_SAVE_GPS_POS, SA_DATA_SERVICES, SA_BL_TEST, SA_SIG_BEGIN, SA_SIG_END, SA_SIG_IDLE };	// signaling tone steps, by sig_event_t
+	SA_SAVE_GPS_POS, SA_DATA_SERVICES, SA_BL_TEST, SA_SIG_BEGIN, SA_SIG_END, SA_SIG_IDLE, SA_CLOCK };	// signaling tone steps, by sig_event_t
 
 typedef struct {
 	tr_id_t name;			// TRN; TR_NONE for a key's row (set_name)
@@ -6967,6 +6968,10 @@ static const set_item_t s_location[] = {
 #if CONFIG_GPS && CONFIG_SATELLITE_TLE
 	ACTION(TRN(SAVE_GPS_POSITION, "Save GPS position"), "save current GPS fix as fixed fallback", SA_SAVE_GPS_POS),
 #endif
+#endif
+#if CONFIG_CLOCK
+	// Last, so the rows above keep their places
+	ACTION(TRN(SET_ROW_CLOCK, "Clock"), "time date UTC time zone RTC", SA_CLOCK),
 #endif
 };
 static const set_item_t s_connections[] = {
@@ -7747,6 +7752,9 @@ static void group_select(uint16_t i, bool hold)
 #endif
 #if CONFIG_POSITION
 		case SA_FIXED_POS: ui_push(SCR_FIXED_POS, 0); break;
+#if CONFIG_CLOCK
+		case SA_CLOCK: ui_push(SCR_CLOCK, 0); break;
+#endif
 #endif
 #if CONFIG_POSITION && CONFIG_GPS && CONFIG_SATELLITE_TLE
 		case SA_SAVE_GPS_POS:
@@ -8335,12 +8343,15 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
 #endif
 #if CONFIG_GPS_SKY
 	[SCR_GPS] = &ui_gps_screen,
+#endif
 #if CONFIG_MAP
 	[SCR_MAP] = &ui_map_screen,
 #endif
 #if CONFIG_SCOPE
 	[SCR_SCOPE] = &ui_scope_screen,
 #endif
+#if CONFIG_CLOCK
+	[SCR_CLOCK] = &ui_clock_screen,
 #endif
 #if CONFIG_SATELLITE_TLE
 	[SCR_SATELLITE_PASSES] = &ui_satellite_passes_screen,

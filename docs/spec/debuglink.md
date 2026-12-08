@@ -120,6 +120,8 @@ All multi-byte numbers are little endian. Text is ASCII, lines end with `\n`.
 | `0x26` | SATELLITE | operation u8 + arguments (3.30); `CONFIG_SATELLITE_TLE` builds only | capability, inventory, or transaction result (3.30) |
 | `0x27` | DETOUR | operation u8 + arguments (7.4); `CONFIG_DEBUGLINK_DMRIP` builds, else unknown command | the deadline, the detour's state, or none (7.4) |
 | `0x28` | DMRIP | operation u8 + arguments (7.5); `CONFIG_DEBUGLINK_DMRIP` builds, else unknown command | the transport's state, or none (7.5) |
+| `0x29` | MAP | operation u8 + arguments ([map.md](map.md) 6); `CONFIG_MAP` builds, else status 4 | the pack's info, the next offset, or none |
+| `0x2A` | CLOCK | operation u8 [+ Unix seconds u32] ([clock.md](clock.md) 4); `CONFIG_CLOCK` builds, else status 4 | GET: set u8, Unix seconds u32, source u8, real-time clock u8 |
 
 ### 3.1 VERSION
 

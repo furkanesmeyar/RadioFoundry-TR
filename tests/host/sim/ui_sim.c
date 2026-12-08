@@ -89,6 +89,9 @@
 #include "ui/ui_app.h"
 #include "ui/ui_svc.h"
 #include "ui/ui_nav.h"
+#if CONFIG_CLOCK
+#include "clock/clock.h"
+#endif
 #include "radio/scope.h"
 #include "input/input.h"
 #include "hostlink/hostlink.h"
@@ -2823,6 +2826,11 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	sim_gps = SIM_GPS_NONE;
 	sim_lat_e7 = 423601000;		// gpsat: back to the default fix
 	sim_lon_e7 = -710589000;
+#if CONFIG_CLOCK
+	clock_forget();			// clock: back to unset
+	sim_late[UI_SET_UTC_OFFSET - UI_SET_RAM_COUNT] = 0;
+#endif
+	sim_late[UI_SET_POS_FIXED_ALT - UI_SET_RAM_COUNT] = UI_ALT_NONE;
 #if CONFIG_MAP
 	sim_map_load(getenv("RFOUNDRY_MAP_PACK"));	// mappack: back to none (or the gallery's)
 #endif
@@ -3263,6 +3271,8 @@ static bool check(const char *kv, char *err, size_t len)
 	else if (strcmp(key, "aprs_power") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.power);
 	else if (strcmp(key, "aprs_path") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.path);
 	else if (strcmp(key, "aprs_ssid") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.ssid);
+	else if (strcmp(key, "utc_offset") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_UTC_OFFSET));
+	else if (strcmp(key, "pos_alt") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_POS_FIXED_ALT));
 	else if (strcmp(key, "pos_lat") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_POS_FIXED_LAT));
 	else if (strcmp(key, "pos_lon") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_POS_FIXED_LON));
 	else if (strcmp(key, "pos_dmrgps") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_POS_DMR_CALLS));
@@ -4008,6 +4018,12 @@ static bool run_token(char *t, char *err, size_t len)
 		}
 		return true;
 	}
+#if CONFIG_CLOCK
+	if (strcmp(t, "clock") == 0 && arg != NULL) {	// clock:<Unix seconds>: the clock set from the computer
+		clock_set((uint32_t)strtoul(arg, NULL, 10), CLOCK_SRC_PC);
+		return true;
+	}
+#endif
 	if (strcmp(t, "gpsat") == 0 && arg != NULL) {	// gpsat:<lat>,<lon> in degrees: where the GPS fix is
 		double la = 0, lo = 0;
 		if (sscanf(arg, "%lf,%lf", &la, &lo) == 2) {

@@ -145,6 +145,9 @@ endif
 ifeq ($(CONFIG_MAP),y)
 CORE_DIRS += core/map
 endif
+ifeq ($(CONFIG_CLOCK),y)
+CORE_DIRS += core/clock
+endif
 ifeq ($(CONFIG_SNMP),y)
 CORE_DIRS += core/snmp
 endif

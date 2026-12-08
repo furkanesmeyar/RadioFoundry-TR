@@ -1118,6 +1118,29 @@ static const flow_t flows[] = {
 	{ "L latitude after a refused digit", "ok 7 5 down down ok", "1 9 5 ok", "pos_lat=900000000", 4, false },
 	{ "L latitude BACK takes a digit back", "ok 7 5 down down ok", "1 3 9 back 3 ok", "pos_lat=330000000", 6, false },
 	{ "L latitude BACK leaves unchanged", "ok 7 5 down down ok", "1 1 back back", "pos_lat=0 screen=fixed-pos", 4, false },
+	// The fixed position's altitude: satellite passes need it
+	{ "L fixed altitude", "ok 7 5 down down ok", "down down ok 1 2 0 ok", "pos_alt=120 shows=120_m", 7, false },
+#if CONFIG_CLOCK
+	// Settings > Location > Clock (ui_clock.c, docs/spec/clock.md 5): the last row, below Answer GPS requests where the
+	// page opens
+#if CONFIG_SATELLITE_TLE
+#define K_CLOCK "ok 7 5 down down down down down"
+#else
+#define K_CLOCK "ok 7 5 down down down down"
+#endif
+	{ "K clock page", K_CLOCK, "ok", "screen=clock shows=Not_set", 1, false },
+	{ "K clock set from the computer", "clock:1796826600 " K_CLOCK " ok", "down up",
+	  "shows=2026-12-09 shows=14:30:0 shows=Computer shows=UTC", 2, false },
+	{ "K date typed by hand", K_CLOCK " ok", "ok 2 0 2 6 1 2 0 9 ok", "shows=2026-12-09 shows=By_hand", 10, false },
+	{ "K date while typed", K_CLOCK " ok", "ok 2 0 2 6 1", "shows=<2026-1", 6, false },
+	{ "K date that doesn't exist", K_CLOCK " ok", "ok 2 0 2 7 0 2 2 9 ok", "toast=Not_a_valid_date", 10, false },
+	{ "K time before a date", K_CLOCK " ok", "down ok 1 4 3 0 ok", "toast=Set_the_date_first", 7, false },
+	{ "K time typed by hand", "clock:1796826600 " K_CLOCK " ok", "down ok 1 5 4 5 ok", "shows=15:45:0", 7, false },
+	{ "K time BACK leaves unchanged", "clock:1796826600 " K_CLOCK " ok", "down ok 1 back back", "shows=14:30:0 screen=clock", 5, false },
+	{ "K time zone and local time", "clock:1796826600 " K_CLOCK " ok", "down down ok up up up up up up up up up up up up ok",
+	  "utc_offset=12", 16, false },
+	{ "K time zone in quarter hours", "clock:1796826600 " K_CLOCK " ok", "down down ok down down ok", "utc_offset=-2", 6, false },
+#endif
 	// Tools > Position's pages (CONFIG_GPS_SKY, ui_gps.c): Up / Down or the digits turn them
 	{ "G GPS status page", "", "ok 6 2", "shows=3D_Fix", 3, false },
 	{ "G GPS sky page", "ok 6 2", "down", "screen=gps shows=Sky", 1, false },

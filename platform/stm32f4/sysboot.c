@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // STM32F4 system services (hal_system.h): chip identity and option bytes, memory reads, SoC registers, reboot, and the
 // software entry to the MCU's ROM bootloader (docs/spec/hardware-dm1701.md "Software entry to a bootloader").
 //
@@ -156,6 +157,10 @@ const hal_system_t stm32_system = {
 #endif
 #if CONFIG_SUPPORT_INFO
 	.image = image,
+#endif
+#if CONFIG_CLOCK
+	.rtc_get = stm32_rtc_get,	// rtc.c
+	.rtc_set = stm32_rtc_set,
 #endif
 #if CONFIG_STUB_ENTRY
 	.stub_region = stm32_stub_region,	// stub_entry.c

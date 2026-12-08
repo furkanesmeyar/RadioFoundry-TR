@@ -49,6 +49,7 @@ typedef enum {
 	SCR_SIG_CHAIN,			// Settings > Signaling tones: one event's five steps (arg = sig_event_t)
 	SCR_MAP,			// Tools > Map (CONFIG_MAP): the map pack around our position
 	SCR_SCOPE,			// Tools > Scope (CONFIG_SCOPE): the band scope's spectrum and waterfall
+	SCR_CLOCK,			// Settings > Location > Clock (CONFIG_CLOCK): date, time, time zone
 #if CONFIG_BACKLIGHT_TEST
 	SCR_BL_TEST,			// Settings > Advanced > Backlight tests
 #endif

@@ -101,9 +101,24 @@ If the firmware was built without privacy, the Privacy row is dimmed and OK on i
 | Send position | Off, 1 min, 5 min, 15 min | Off | Send your position at this interval | Dimmed without GPS |
 | Answer GPS requests | On, Off | On | Answer LRRP location requests (Find also finds it as "position"). With no position the answer is "no fix" | Works |
 | Position source | Auto, GPS, Computer, Fixed | Auto | Where your position comes from, for DMR calls, location requests and APRS. See Position below | Works |
-| Fixed position | Latitude, Longitude | Not set | A position you type in, for a radio without GPS or one that stays in place ([how to type it](13-aprs.md#position)) | Works |
+| Fixed position | Latitude, Longitude, Altitude | Not set | A position you type in, for a radio without GPS or one that stays in place ([how to type it](13-aprs.md#position)). Satellite passes also need the altitude, in metres (Up / Down: below sea level) | Works |
 | Save GPS position | Action | | Save the current GPS fix as the fixed-position fallback. Requires a fresh fix | GPS builds |
 | Send in DMR calls | On, Off | Off | Put your position into your DMR voice calls ([DMR](09-dmr.md#position-in-calls)) | Works |
+| Clock | Date, Time (UTC), Time zone | Not set | The radio's clock, for satellite passes and APRS on a radio without GPS. Type the UTC date and time, or set them from a computer (`tools/rfclock.py set`); a GPS fix sets them by itself. Time zone only changes the local time shown. See [Clock](#clock) | Builds with the clock |
+
+#### Clock
+
+Satellite passes need the time in UTC. A radio with a GPS takes it from the fix; one without needs its clock set.
+
+- **From a computer:** connect the radio by USB and run `tools/rfclock.py set`. The radio takes the computer's UTC,
+  to the second. `tools/rfclock.py` alone shows how far the radio is off.
+- **By hand:** Settings > Location > Clock. OK on Date (UTC), type `YYYYMMDD`, OK. Then OK on Time (UTC), type
+  `HHMM` (seconds are optional), OK. The digits you don't type of a time are zeros.
+- **Time zone** steps in 15 minutes with Up / Down and only changes Local time.
+
+**Set by** says where the time came from: Computer, GPS, By hand, or Kept when the radio's real-time clock kept it
+from before it was switched off. On a radio whose real-time clock has no backup supply
+([feature matrix](../feature-matrix.md)), set it again after each start.
 
 #### Position
 

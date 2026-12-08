@@ -50,6 +50,12 @@ Register-level HR_C6000 behavior is in `modem-hrc6000.md` and is not repeated he
 | PLLI2S | N = 192, R = 4 -> 96 MHz (unused in practice: I2S3 runs as slave, see 4.4) |
 | RTC | LSE, async prescaler 127, sync prescaler 255 -> 1 Hz |
 
+The RTC runs before the application starts: on a bench radio (2026-12-09) `RCC_BDCR` read `0x8103` (LSE on and ready,
+RTC clocked from LSE and enabled) and the calendar, never set (year 00), read 45 days 13 hours since its reset while
+the radio had been up 8.5 hours, after power-offs with the volume knob and a bootloader entry. The backup domain is
+kept through a power-off with the battery attached; whether it outlives a battery change is not measured. The clock
+([clock.md](clock.md)) sets the calendar and marks it in `RTC_BKP18R`.
+
 Boot gotcha: the bootloader leaves the system running from HSE/PLL. The HSE configuration cannot be changed
 while it is the system clock, so the application first switches SYSCLK to HSI, then reprograms HSE/PLL, then switches
 back to the PLL.

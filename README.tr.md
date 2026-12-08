@@ -26,6 +26,7 @@ deponun **Issues** bölümünü kullanın. Eklenen özellikler ana projeye de ka
 | **Haritada konum kaydetme** | Haritada **5'e uzun basın**: ekranın ortası sabit konum olur. GPS'siz telsizde konumu haritadan ayarlamanın en kolay yolu | [map.md](docs/spec/map.md) |
 | **Haritada APRS** | Duyulan istasyonlar sembollerine göre ikonlarla (araba, kamyon, ev, röle kulesi, iGate, hava istasyonu...). `#` ile istasyonlar arasında gezinme, uzaklık ve yön, `OK` ile istasyon sayfası; istasyon sayfasında "Haritada göster" | [map.md](docs/spec/map.md) |
 | **Bant tarayıcı** (Araçlar > Tarayıcı) | 100 kHz–10 MHz genişlikte spektrum ve aşağı akan şelale; en güçlü sinyali ortalama ve `OK` ile dinleme. Yalnızca ekran açıkken çalışır | [scope.md](docs/spec/scope.md) |
+| **Saat** (Ayarlar > Konum > Saat) | Telsizin gerçek zaman saati UTC'yi tutar; DM-1701'de telsiz kapalıyken de çalışır. Bilgisayardan `tools/rfclock.py set` ile ya da elle ayarlanır; saat dilimi ve yerel saat. GPS'siz telsizde uydu geçişleri için gerekir (sabit konumun yeni **Yükseklik** satırını da doldurun) | [clock.md](docs/spec/clock.md) |
 | **Menü ikonları** | Ana menü, Araçlar ve Ayarlar'da 8x8 ikonlar | [ui.md](docs/spec/ui.md) |
 | **Çift izlemede P25/NXDN** | Panellerde arayan ünite ve konuşma grubu | [radio-features.md](docs/spec/radio-features.md) |
 
@@ -170,6 +171,16 @@ basmak ekranın ortasını sabit konum yapar**, 0 tüm haritayı gösterir. APRS
 frekansı VFO'da dinler, Geri kapatır. Tarayıcı açıkken telsiz normal dinleme yapmaz (tek alıcı); çıkınca kaldığı
 yerden devam eder. PTT'ye basmak tarayıcıyı kapatır ve kanalda gönderim yapar. Gerçek bir SDR değildir: alıcı
 frekanstan frekansa atlayıp sinyal gücünü ölçer (nokta başına 4 ms).
+
+## GPS'siz uydu takibi
+
+Uydu listesi (Araçlar > Uydu) için üç şey gerekir:
+
+1. **TLE verisi:** `tools/satellite_tle.py sync` ya da RadioFoundry sitesindeki Satellite TLE Update sayfası.
+2. **Konum ve yükseklik:** Ayarlar > Konum > Sabit konum: enlem, boylam ve **yükseklik** (metre).
+3. **Saat:** telsiz USB'ye bağlıyken `python3 tools/rfclock.py set` saati bilgisayardan alır. Ya da Ayarlar > Konum >
+   Saat'te tarih (`YYYYAAGG`) ve saati (`SSDD`) UTC olarak girin. Saat dilimi (Türkiye: UTC+3) yalnızca yerel saati
+   değiştirir. DM-1701'in saati telsiz kapalıyken de çalışır, bir kez ayarlamak yeter.
 
 ## Lisanslar
 

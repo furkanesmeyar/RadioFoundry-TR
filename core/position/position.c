@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The position service (position.h). One state block, p, under LOCK(): the GPS driver writes it, the radio, UI and
 // debug link tasks read it.
 #include <string.h>
 #include "position/position.h"
 #include "position/nmea.h"
+#if CONFIG_CLOCK
+#include "clock/clock.h"
+#endif
 #include "board.h"
 
 typedef struct {
@@ -272,6 +276,13 @@ bool position_utc_fields(uint32_t *date_ddmmyy, uint32_t *utc_hms, uint32_t now_
 	}
 #endif
 	UNLOCK();
+#if CONFIG_CLOCK
+	uint32_t clock_s;
+	if (clock_now(&clock_s)) {	// no fresh fix with a time: the clock's (docs/spec/clock.md 3)
+		clock_to_nmea(clock_s, date_ddmmyy, utc_hms);
+		return true;
+	}
+#endif
 	return false;
 }
 #endif
@@ -395,6 +406,11 @@ void position_nmea(const char *s, size_t n, bool gps, uint32_t now_ms)
 		f->utc_time_valid = true;
 		f->utc_time_ms = now_ms;
 	}
+#if CONFIG_CLOCK
+	uint32_t clock_s;
+	if (x.kind == NMEA_RMC && x.date_valid && x.utc_valid && clock_from_nmea(x.date, x.utc_hms, &clock_s))
+		clock_sync(clock_s, CLOCK_SRC_GPS);	// the clock follows a GPS or computer fix (docs/spec/clock.md 3)
+#endif
 	if (!x.fix) {
 		f->valid = false;
 	} else {

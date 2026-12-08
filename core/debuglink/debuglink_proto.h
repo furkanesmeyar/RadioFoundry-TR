@@ -44,6 +44,13 @@ enum {
 	DL_CMD_DETOUR		= 0x27,	// temporary settings a deadline reverts (CONFIG_DEBUGLINK_DMRIP; dl_dmrip.h, 7.4)
 	DL_CMD_DMRIP		= 0x28,	// the debug link over the air: status, key (CONFIG_DEBUGLINK_DMRIP; 7.5)
 	DL_CMD_MAP		= 0x29,	// Tools > Map's pack: info, write, erase (debuglink_map.c; CONFIG_MAP, docs/spec/map.md 6)
+	DL_CMD_CLOCK		= 0x2A,	// the clock: read, set (debuglink_clock.c; CONFIG_CLOCK, docs/spec/clock.md 4)
+};
+
+// DL_CMD_CLOCK operations (first payload byte; docs/spec/clock.md 4). Little endian
+enum {
+	DL_CLOCK_OP_GET = 0,	// -> set u8, Unix seconds u32, source u8 (CLOCK_SRC_*), real-time clock u8
+	DL_CLOCK_OP_SET = 1,	// Unix seconds u32 -> none
 };
 
 // DL_CMD_MAP operations (first payload byte; docs/spec/map.md 6). Little endian

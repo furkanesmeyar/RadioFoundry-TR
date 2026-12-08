@@ -272,6 +272,12 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 	}
 	case UI_SET_REF_TRIM:
 		return ref_trim_clamp(SETTINGS_FIELD(ref_trim_ppb));
+#if CONFIG_CLOCK
+	case UI_SET_UTC_OFFSET: {
+		int8_t q = SETTINGS_FIELD(utc_offset_q);
+		return q >= UI_UTC_OFFSET_MIN && q <= UI_UTC_OFFSET_MAX ? q : 0;
+	}
+#endif
 	case UI_SET_VFO_STEP: {
 		uint32_t step = SETTINGS_FIELD(vfo_step_hz);
 		return step >= 1000u && step <= 1000000u ? (int32_t)(step / 10u) : 0;
@@ -405,9 +411,12 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 	case UI_SET_POS_SOURCE:
 	case UI_SET_POS_FIXED_LAT:
 	case UI_SET_POS_FIXED_LON:
+	case UI_SET_POS_FIXED_ALT:
 	case UI_SET_POS_DMR_CALLS: {
 		position_cfg_t pc;
 		position_get_cfg(&pc);
+		if (id == UI_SET_POS_FIXED_ALT)
+			return pc.fix_alt_m == INT16_MIN ? UI_ALT_NONE : pc.fix_alt_m;
 		return id == UI_SET_POS_SOURCE ? pc.pref : id == UI_SET_POS_FIXED_LAT ? pc.fix_lat :
 		       id == UI_SET_POS_FIXED_LON ? pc.fix_lon : pc.dmr_gps;
 	}
@@ -540,6 +549,15 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 		st->ref_trim_ppb = ref_trim_clamp(value);
 		settings_end(hal_millis());
 		return true;
+#if CONFIG_CLOCK
+	case UI_SET_UTC_OFFSET:
+		if (value < UI_UTC_OFFSET_MIN || value > UI_UTC_OFFSET_MAX)
+			return false;
+		st = settings_begin();
+		st->utc_offset_q = (int8_t)value;
+		settings_end(hal_millis());
+		return true;
+#endif
 	case UI_SET_MIC_GAIN:
 	case UI_SET_AUTO_LOCK_S:
 	case UI_SET_LONG_PRESS_MS:
@@ -734,10 +752,15 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 	case UI_SET_POS_SOURCE:
 	case UI_SET_POS_FIXED_LAT:
 	case UI_SET_POS_FIXED_LON:
+	case UI_SET_POS_FIXED_ALT:
 	case UI_SET_POS_DMR_CALLS: {
 		position_cfg_t pc;
 		position_get_cfg(&pc);
-		if (id == UI_SET_POS_SOURCE) {
+		if (id == UI_SET_POS_FIXED_ALT) {
+			if (value != UI_ALT_NONE && (value < -500 || value > 9999))
+				return false;
+			pc.fix_alt_m = value == UI_ALT_NONE ? INT16_MIN : (int16_t)value;
+		} else if (id == UI_SET_POS_SOURCE) {
 			if (value < 0 || value >= POSITION_PREF_COUNT)
 				return false;
 			pc.pref = (uint8_t)value;

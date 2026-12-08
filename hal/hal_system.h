@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The MCU itself: chip identity and option bytes, raw memory reads, reboot (the debug link's INFO_CHIP, READ_MEM and
 // REBOOT, docs/spec/debuglink.md). Optional: board.system is NULL where the platform has none.
 #ifndef HAL_SYSTEM_H
@@ -28,6 +29,13 @@ typedef struct {
 	uint32_t lo, hi;
 	bool words;
 } hal_mem_window_t;
+
+// A calendar date and time of the real-time clock, UTC (docs/spec/clock.md 2)
+typedef struct {
+	uint16_t year;		// 2000..2099
+	uint8_t month, day;	// 1..12, 1..31
+	uint8_t hour, min, sec;
+} hal_datetime_t;
 
 enum {
 	HAL_REBOOT_NORMAL	= 0,	// system reset: the stock bootloader, then the application
@@ -67,6 +75,11 @@ typedef struct {
 	// application's base, a first stage included, to the end of the data's load copy). read() reads it: the support
 	// info's image hash (docs/spec/support-info.md 3)
 	void (*image)(uint32_t *addr, uint32_t *len);
+	// Optional (NULL: none; CONFIG_CLOCK): the SoC's real-time clock (docs/spec/clock.md 2). rtc_get is false while the
+	// clock was never set by rtc_set (or lost its time); rtc_set starts the clock when it is off and sets it. Whether it
+	// keeps time while the radio is off is the board's (board.toml clock.rtc)
+	bool (*rtc_get)(hal_datetime_t *t);
+	bool (*rtc_set)(const hal_datetime_t *t);
 #if defined(CONFIG_STUB_ENTRY) && CONFIG_STUB_ENTRY
 	uint32_t stub_run_addr;		// last, so a file built without config.h sees the same layout before it
 	// Optional (NULL: any image): the loaded image may run here. The STM32 refuses one that doesn't feed the IWDG

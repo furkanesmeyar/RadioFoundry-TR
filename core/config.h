@@ -201,6 +201,10 @@
 #ifndef CONFIG_MAP
 #define CONFIG_MAP			0
 #endif
+// The clock (docs/spec/clock.md): UTC kept by core/clock, from the platform's real-time clock (hal_system_t.rtc_*)
+#ifndef CONFIG_CLOCK
+#define CONFIG_CLOCK			0
+#endif
 // Languages the radio can show besides English (core/ui/lang/<code>.po, docs/dev/translating.md): one switch each.
 // CONFIG_LANG_ANY: at least one is built (the translation lookup, the Latin-1 glyphs); add each new switch to it
 #ifndef CONFIG_LANG_ES
