@@ -846,15 +846,16 @@ static const char *signal_word(const ui_dual_pane_t *p, bool dmr)
 	return p->am ? TR(DUAL_VALUE_AM_SIGNAL, "AM signal") : TR(DUAL_VALUE_FM_SIGNAL, "FM signal");
 }
 
-// "Joe Smith TG 91", with "Joe Smith" as the shorter alternate (font.h): the caller's name gives way last. Without a
-// DMR caller: what pane p hears ("FM signal")
-static void caller_text(char *out, size_t len, const ui_dual_pane_t *p, bool dmr, uint32_t src, const char *name,
-			uint32_t dst, bool group)
+// "Joe Smith TG 91", with "Joe Smith" as the shorter alternate (font.h): the caller's name gives way last. A P25 or
+// NXDN call (air) as its unit and talk group, "1234 TG 100" or "1234 > ID 5678", as Home shows it. Without a caller
+// yet: what pane p hears ("FM signal", "P25 call")
+static void caller_text(char *out, size_t len, const ui_dual_pane_t *p, bool dmr, bool air, uint32_t src,
+			const char *name, uint32_t dst, bool group)
 {
 	sbuf_t b;
 	sb_init(&b, out, len);
-	if (!dmr || (!src && !dst)) {
-		sb_str(&b, signal_word(p, dmr));
+	if (!(dmr || air) || (!src && !dst)) {
+		sb_str(&b, signal_word(p, dmr && !air));
 		return;
 	}
 	sb_str(&b, TEXT_ALT_OPEN);
@@ -866,6 +867,9 @@ static void caller_text(char *out, size_t len, const ui_dual_pane_t *p, bool dmr
 		if (alt == 0) {
 			if (group) {
 				sb_str(&b, " TG ");
+				sb_u32(&b, dst, 1);
+			} else if (air) {	// a unit call, not necessarily to us
+				sb_str(&b, " > ID ");
 				sb_u32(&b, dst, 1);
 			} else {
 				sb_str(&b, TR(DUAL_VALUE_TO_YOU, " to you"));
@@ -1137,12 +1141,33 @@ __attribute__((noinline)) bool ui_dual_tick(const radio_view_t *v, uint32_t now)
 			ui_dual_rx_t *x = &r[t];
 			x->active = x->heard = true;
 			x->rssi_dbm = v->rssi_dbm;
-			x->dmr = shown_mode(&v->ch) == RADIO_MODE_DMR;	// a P25 or NXDN record keeps DMR
+			uint8_t mode = shown_mode(&v->ch);
+			x->dmr = mode == RADIO_MODE_DMR;	// a P25 or NXDN record keeps DMR
 #if CONFIG_DMR
-			x->src = v->dmr.call.src;
-			x->dst = v->dmr.call.dst;
-			x->group = v->dmr.call.group;
-			strncpy(x->src_name, v->dmr.call.src_name, sizeof x->src_name - 1);
+			if (x->dmr) {
+				x->src = v->dmr.call.src;
+				x->dst = v->dmr.call.dst;
+				x->group = v->dmr.call.group;
+				strncpy(x->src_name, v->dmr.call.src_name, sizeof x->src_name - 1);
+			}
+#endif
+			// P25 and NXDN: the call's unit and talk group, as Home's call line has them (0 until the link
+			// control is read, a late entry's first frames)
+#if CONFIG_P25
+			if (mode == RADIO_MODE_P25 && (v->p25.flags & RADIO_P25_RX) != 0) {
+				x->air = true;
+				x->src = v->p25.src;
+				x->dst = v->p25.dst;
+				x->group = (v->p25.flags & RADIO_P25_UNIT) == 0;
+			}
+#endif
+#if CONFIG_NXDN
+			if (mode == RADIO_MODE_NXDN && (v->nxdn.flags & RADIO_NXDN_RX) != 0) {
+				x->air = true;
+				x->src = v->nxdn.src;
+				x->dst = v->nxdn.dst;
+				x->group = (v->nxdn.flags & RADIO_NXDN_UNIT) == 0;
+			}
 #endif
 		}
 	}
@@ -1157,7 +1182,8 @@ __attribute__((noinline)) bool ui_dual_tick(const radio_view_t *v, uint32_t now)
 				talk_back(d, i, now);
 		}
 		if (x->active) {
-			caller_text(caller_buf, sizeof caller_buf, p, x->dmr, x->src, x->src_name, x->dst, x->group);
+			caller_text(caller_buf, sizeof caller_buf, p, x->dmr, x->air, x->src, x->src_name, x->dst,
+				    x->group);
 			if (strcmp(caller_buf, p->caller) != 0) {
 				strcpy(p->caller, caller_buf);
 				dirty = true;

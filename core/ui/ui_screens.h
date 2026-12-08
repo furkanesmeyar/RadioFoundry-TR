@@ -228,6 +228,7 @@ typedef struct {
 	char value[44];		// may hold text alternates (font.h); an empty last alternate leaves the value out
 	char num;		// key shown before the label ('1'..'9', '0'), 0 = none
 	uint8_t flags;
+	uint8_t icon;		// ICON_* (icons.h) between the key and the label, 0 = none: the top menus
 } ui_item_t;
 
 typedef void (*ui_item_fn)(uint16_t i, ui_item_t *it);

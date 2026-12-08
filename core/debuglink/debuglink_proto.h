@@ -42,6 +42,16 @@ enum {
 	DL_CMD_SATELLITE	= 0x26,	// selected satellite TLE records (debuglink_satellite.c; CONFIG_SATELLITE_TLE, 3.30)
 	DL_CMD_DETOUR		= 0x27,	// temporary settings a deadline reverts (CONFIG_DEBUGLINK_DMRIP; dl_dmrip.h, 7.4)
 	DL_CMD_DMRIP		= 0x28,	// the debug link over the air: status, key (CONFIG_DEBUGLINK_DMRIP; 7.5)
+	DL_CMD_MAP		= 0x29,	// Tools > Map's pack: info, write, erase (debuglink_map.c; CONFIG_MAP, docs/spec/map.md 6)
+};
+
+// DL_CMD_MAP operations (first payload byte; docs/spec/map.md 6). Little endian
+enum {
+	DL_MAP_OP_INFO = 0,	// -> area u32, pack size u32 (0: none), CRC-32 u32, name[22]
+	DL_MAP_OP_BEGIN = 1,	// size u32, CRC-32 u32 -> none (the old pack is gone)
+	DL_MAP_OP_DATA = 2,	// offset u32, up to 59 bytes -> next offset u32
+	DL_MAP_OP_COMMIT = 3,	// -> none (refused: the CRC didn't match)
+	DL_MAP_OP_ERASE = 4,	// -> none
 };
 
 // DL_CMD_DMRIP operations (first payload byte; docs/spec/debuglink.md 7.5)

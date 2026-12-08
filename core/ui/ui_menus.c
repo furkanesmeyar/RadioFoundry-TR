@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <string.h>
 #include "board.h"
+#include "icons.h"
 #include "ui_nav.h"
 #include "ui_svc.h"
 #include "ui_svc_aprs.h"
@@ -61,6 +62,9 @@ extern const ui_scr_def_t ui_aprs_screen, ui_aprs_heard_screen, ui_aprs_station_
 extern const ui_scr_def_t ui_fixed_pos_screen;	// ui_position.c
 #endif
 extern const ui_scr_def_t ui_gps_screen;	// ui_gps.c
+#if CONFIG_MAP
+extern const ui_scr_def_t ui_map_screen;	// ui_map.c
+#endif
 #if CONFIG_SATELLITE_TLE
 extern const ui_scr_def_t ui_satellite_screen;	// ui_satellite.c
 extern const ui_scr_def_t ui_satellite_passes_screen;	// ui_satellite.c
@@ -100,9 +104,12 @@ static void hub_item(uint16_t i, ui_item_t *it)
 	static const tr_id_t names[] = { TRN(HUB_ROW_LAST_CALLER, "Last caller"), TRN(TITLE_CONTACTS, "Contacts"),
 		TRN(TITLE_MESSAGES, "Messages"), TRN(TITLE_RECENT, "Recent"), TRN(TITLE_ZONES, "Zones"),
 		TRN(TITLE_CHANNELS, "Channels"), TRN(TITLE_TOOLS, "Tools"), TRN(TITLE_SETTINGS, "Settings") };
+	static const uint8_t icons[] = { ICON_PHONE, ICON_PERSON, ICON_ENVELOPE, ICON_CLOCK, ICON_FOLDER, ICON_LIST,
+		ICON_TOOL, ICON_GEAR };
 	uint8_t e = hub_entry(i);
 	str_copy(it->label, sizeof it->label, tr(names[e]));
 	item_num(it, e);
+	it->icon = icons[e];
 	sbuf_t b;
 	sb_init(&b, it->value, sizeof it->value);
 	if (e == HUB_MESSAGES && ui_st.unread) {
@@ -6408,7 +6415,8 @@ void ui_crash_tick(uint32_t now_ms)
 
 // Every tool keeps its number on every radio and build, so a key path (OK 6 7: Diagnostics; tests/hil/test_ui.py and the
 // user guide) is the same everywhere. A build without diagnostics skips 7, and one without satellite skips 9.
-enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_COUNT };
+// The map (CONFIG_MAP) comes after the zone offer's 0: it has no number key, and every number above stays where it was
+enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_MAP, T_COUNT };
 
 // A tool this build doesn't have is left out of the list
 static bool tool_shown(uint16_t i)
@@ -6417,7 +6425,8 @@ static bool tool_shown(uint16_t i)
 	if (i == T_ZONE_OFFER)
 		return offer_waiting();	// 0 on the keypad: only while another radio's zone waits
 #endif
-	return (i != T_DIAG || CONFIG_DIAG) && i != T_ZONE_OFFER && (i != T_SATELLITE || CONFIG_SATELLITE_TLE);
+	return (i != T_DIAG || CONFIG_DIAG) && i != T_ZONE_OFFER && (i != T_SATELLITE || CONFIG_SATELLITE_TLE) &&
+		(i != T_MAP || CONFIG_MAP);
 }
 
 static uint16_t tools_last;	// the highest tool's number, found on each count (the list counts before the hint)
@@ -6463,10 +6472,14 @@ static void tools_item(uint16_t row, ui_item_t *it)
 	static const tr_id_t names[] = { TRN(WORD_SCAN, "Scan"), TRN(TITLE_POSITION, "Position"), TRN(TITLE_HOTSPOT, "Hotspot"),
 					 TRN(TOOLS_ROW_USB_NETWORK, "USB network"), TRN(TOOLS_ROW_SFR, "Single-freq repeater"),
 					 TRN(TITLE_ROAMING, "Roaming"), TRN(TITLE_DIAGNOSTICS, "Diagnostics"), TRX(WORD_APRS, "APRS"),
-					 TRN(SATELLITE_2, "Satellite"), TRN(TOOLS_ROW_SHARES_RECEIVED, "Zones/Chs Received") };
+					 TRN(SATELLITE_2, "Satellite"), TRN(TOOLS_ROW_SHARES_RECEIVED, "Zones/Chs Received"),
+					 TRN(MAP_TITLE, "Map") };
+	static const uint8_t icons[T_COUNT] = { ICON_SCAN, ICON_PIN, ICON_WIFI, ICON_USB, ICON_REPEAT, ICON_ARROWS,
+		ICON_PULSE, ICON_MAST, ICON_SATELLITE, ICON_DOWNLOAD, ICON_MAP };
 	uint16_t i = tools_row(row);
 	if (i >= T_COUNT)
 		return;
+	it->icon = icons[i];
 	str_copy(it->label, sizeof it->label, tr(names[i]));
 	item_num(it, (uint16_t)(i + 1u));	// the tool's own number, not its row (see the enum)
 	sbuf_t b;
@@ -6554,6 +6567,9 @@ static void tools_select(uint16_t row, bool hold)
 	case T_APRS: ui_push(SCR_APRS, 0); break;
 	case T_ZONE_OFFER: ui_push(SCR_OFFER, 0); break;
 	case T_SATELLITE: ui_push(SCR_SATELLITE_PASSES, 0); break;
+#if CONFIG_MAP
+	case T_MAP: ui_push(SCR_MAP, 0); break;
+#endif
 	default: break;
 	}
 }
@@ -7176,8 +7192,13 @@ static uint16_t settings_count(void) { return GROUPS; }
 
 static void settings_item(uint16_t i, ui_item_t *it)
 {
+	// Sound, Display, Talk & listen, Privacy, Location, Connections, Power saving, Keys, Key lock, My radio, then
+	// Signaling tones where built; Advanced always last
+	static const uint8_t icons[] = { ICON_SPEAKER, ICON_SCREEN, ICON_MIC, ICON_LOCK, ICON_PIN, ICON_NETWORK,
+		ICON_BATTERY, ICON_KEY, ICON_KEYLOCK, ICON_RADIO, ICON_NOTE };
 	str_copy(it->label, sizeof it->label, tr(groups[i].name));
 	item_num(it, (uint16_t)(i + 1u));
+	it->icon = i + 1u == GROUPS ? ICON_SLIDERS : i < sizeof icons ? icons[i] : ICON_NONE;
 #if !(CONFIG_DMR && CONFIG_DMR_PRIVACY)
 	if (groups[i].items == NULL)
 		it->flags |= UI_ITEM_DIM;	// the Privacy placeholder
@@ -8301,6 +8322,9 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
 #endif
 #if CONFIG_GPS_SKY
 	[SCR_GPS] = &ui_gps_screen,
+#if CONFIG_MAP
+	[SCR_MAP] = &ui_map_screen,
+#endif
 #endif
 #if CONFIG_SATELLITE_TLE
 	[SCR_SATELLITE_PASSES] = &ui_satellite_passes_screen,

@@ -25,6 +25,8 @@ static const hal_flash_map_t map = {
 	.staging_size = CONFIG_SATELLITE_TLE ? 0x03D000u : 0x040000u,
 	.satellite_addr = CONFIG_SATELLITE_TLE ? 0xF3D000u : 0u,
 	.satellite_size = CONFIG_SATELLITE_TLE ? 0x003000u : 0u,
+	.map_addr = CONFIG_MAP ? 0xF40000u : 0u,	// the last 768 KB, unused before (hardware-dm1701.md 13.2)
+	.map_size = CONFIG_MAP ? 0x0C0000u : 0u,
 };
 
 static const stm32_spi_flash_cfg_t cfg = {

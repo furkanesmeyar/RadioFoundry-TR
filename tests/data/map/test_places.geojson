@@ -1,0 +1,4 @@
+{"type": "FeatureCollection", "features": [
+ {"type": "Feature", "properties": {"name": "Çankaya Şehir", "pop_max": 900000}, "geometry": {"type": "Point", "coordinates": [32.86, 39.92]}},
+ {"type": "Feature", "properties": {"name": "Köy", "pop_max": 500}, "geometry": {"type": "Point", "coordinates": [32.5, 39.7]}}
+]}

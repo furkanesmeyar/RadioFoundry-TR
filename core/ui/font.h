@@ -32,6 +32,8 @@
 #define GLYPH_EXTRA_COUNT	4	// the extras a font can hold; the icons after them are drawn from lines only
 #define FONT_LATIN1_FIRST	0xA0u
 #define FONT_LATIN1		CONFIG_LANG_ANY
+// With CONFIG_LANG_TR the text is ISO 8859-9: these Latin-1 bytes are Ğ İ Ş ğ ı ş, not Ð Ý Þ ð ý þ
+#define FONT_TR_CODES		"\xD0\xDD\xDE\xF0\xFD\xFE"
 
 typedef struct {
 	uint8_t w, h;		// cell size in pixels; every glyph advances w
@@ -43,6 +45,12 @@ typedef struct {
 	// bytes, MSB = left (the blank rows above and below aren't stored). index: where each glyph starts in bits
 	const uint8_t *bits;
 	const uint16_t *index;
+#if CONFIG_LANG_TR
+	// The six Turkish letters of ISO 8859-9, drawn for the Latin-1 bytes they replace (font_glyph); NULL in a font
+	// without Latin-1 glyphs. Same format as bits and index, in the order of FONT_TR_CODES
+	const uint8_t *tr_bits;
+	const uint16_t *tr_index;
+#endif
 } font_t;
 
 extern const font_t font_5x8, font_6x12, font_8x16, font_12x24;

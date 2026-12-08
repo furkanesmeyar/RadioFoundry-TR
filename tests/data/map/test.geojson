@@ -1,0 +1,4 @@
+{"type": "FeatureCollection", "features": [
+ {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [[[32.0, 39.5], [33.5, 39.5], [33.5, 40.4], [32.0, 40.4], [32.0, 39.5]]]}},
+ {"type": "Feature", "properties": {"kind": "lake"}, "geometry": {"type": "Polygon", "coordinates": [[[32.80, 39.90], [32.90, 39.90], [32.90, 39.96], [32.80, 39.96], [32.80, 39.90]]]}}
+]}

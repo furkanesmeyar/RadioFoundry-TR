@@ -7,12 +7,25 @@
 // CJK SC 2.004 (OFL-1.1, core/ui/cjk_font_data.c and LICENSES/OFL-1.1.txt), which tools/cjkfont.py builds from the
 // catalogs themselves.
 #include "font.h"
+#include <string.h>
 
+#if CONFIG_LANG_TR
+// The Turkish letters of ISO 8859-9 (tools/turkishglyphs.py builds them from each font's own glyphs)
+#include "fonts/turkish.inc"
+#define FONT(var, n, N, bpp) \
+	const font_t var = { N##_W, N##_H, N##_ASCENT, N##_MISSING, bpp, FONT_LATIN1 && N##_LATIN1, n##_bits, n##_index, \
+		n##_tr_bits, n##_tr_index }
+#define FONT_NO_TR(var, n, N, bpp) \
+	const font_t var = { N##_W, N##_H, N##_ASCENT, N##_MISSING, bpp, FONT_LATIN1 && N##_LATIN1, n##_bits, n##_index, \
+		NULL, NULL }
+#else
 #define FONT(var, n, N, bpp) \
 	const font_t var = { N##_W, N##_H, N##_ASCENT, N##_MISSING, bpp, FONT_LATIN1 && N##_LATIN1, n##_bits, n##_index }
+#define FONT_NO_TR	FONT
+#endif
 
 #include "fonts/spleen_5x8.inc"
-FONT(font_5x8, spleen_5x8, SPLEEN_5X8, 1);
+FONT_NO_TR(font_5x8, spleen_5x8, SPLEEN_5X8, 1);	// no Latin-1 glyphs: folded to ASCII
 
 #if CONFIG_FONT_AA
 #include "fonts/jbmono_6x12.inc"
@@ -57,10 +70,17 @@ FONT(font_16x32, spleen_16x32, SPLEEN_16X32, 1);
 #endif
 #endif
 
-// Latin-1 0xA0..0xFF as plain ASCII, for a font or a build without those glyphs
+// Latin-1 0xA0..0xFF as plain ASCII, for a font or a build without those glyphs. A Turkish build's ISO 8859-9 letters
+// fold to G I S g i s
+#if CONFIG_LANG_TR
+static const char fold[] = " !cLoY|S ca<--r-o+23'uP.,1o>///?"
+			     "AAAAAAACEEEEIIIIGNOOOOOxOUUUUISs"
+			     "aaaaaaaceeeeiiiignooooo/ouuuuisy";
+#else
 static const char fold[] = " !cLoY|S ca<--r-o+23'uP.,1o>///?"
 			     "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPs"
 			     "aaaaaaaceeeeiiiidnooooo/ouuuuypy";
+#endif
 
 char font_fold(char c)
 {
@@ -77,6 +97,15 @@ const uint8_t *font_glyph(const font_t *f, uint8_t c, int *top, int *rows)
 			return NULL;
 		slot = 95u + (c - GLYPH_FIRST_EXTRA);
 	} else if (c >= FONT_LATIN1_FIRST && f->latin1) {
+#if CONFIG_LANG_TR
+		const char *t = f->tr_bits != NULL ? memchr(FONT_TR_CODES, c, sizeof FONT_TR_CODES - 1) : NULL;
+		if (t != NULL) {
+			const uint8_t *g = f->tr_bits + f->tr_index[t - FONT_TR_CODES];
+			*top = g[0];
+			*rows = g[1];
+			return g + 2;
+		}
+#endif
 		slot = 95u + GLYPH_EXTRA_COUNT + (c - FONT_LATIN1_FIRST);
 	} else if (c >= FONT_LATIN1_FIRST) {
 		slot = (unsigned)fold[c - FONT_LATIN1_FIRST] - 0x20u;	// the letter without its accent

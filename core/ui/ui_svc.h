@@ -153,6 +153,7 @@ typedef struct {
 	bool active;		// a call or a signal now
 	bool heard;		// its audio is the one playing
 	bool dmr;
+	bool air;		// a P25 or NXDN call: src is the caller's unit, dst its talk group (group) or unit
 	bool group;
 	int16_t rssi_dbm;
 	uint32_t src, dst;
@@ -236,6 +237,11 @@ typedef struct {
 	uint32_t utc_hms;	// hhmmss, 0xFFFFFFFF unknown
 } ui_position_t;
 bool ui_svc_position(ui_position_t *out);	// false: no GPS on this radio (or off)
+#if CONFIG_MAP
+// Tools > Map's pack (docs/spec/map.md): the map area's size (0: the board has none) and a read inside it
+uint32_t ui_svc_map_size(void);
+bool ui_svc_map_read(uint32_t off, void *buf, uint32_t len);
+#endif
 #if CONFIG_GPS && CONFIG_POSITION && CONFIG_SATELLITE_TLE
 bool ui_svc_position_save_gps(void);	// save the current fresh board fix as the fixed-position fallback
 #endif

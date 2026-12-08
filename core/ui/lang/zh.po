@@ -1024,7 +1024,7 @@ msgctxt "APRS_TITLE_HEARD"
 msgid "Heard"
 msgstr "收到"
 
-#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_screens.c
+#: core/ui/ui_aprs.c core/ui/ui_map.c core/ui/ui_menus.c core/ui/ui_screens.c
 msgctxt "HINT_BACK"
 msgid "Back"
 msgstr "返回"
@@ -1043,6 +1043,11 @@ msgstr "消息"
 msgctxt "APRS_BODY_STATION_GONE"
 msgid "No longer in list"
 msgstr "已不在列表"
+
+#: core/ui/ui_aprs.c
+msgctxt "MAP_ROW_SHOW"
+msgid "Show on map"
+msgstr "地理位置"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_DISTANCE"
@@ -1548,6 +1553,51 @@ msgstr "设置 > 位置"
 msgctxt "GPS_HINT"
 msgid "Up Down page  Back"
 msgstr "上下翻页  返回"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_TOAST_NO_STATIONS"
+msgid "No APRS stations with a position"
+msgstr "无 APRS 位置"
+
+#: core/ui/ui_map.c core/ui/ui_menus.c
+msgctxt "MAP_TITLE"
+msgid "Map"
+msgstr "地理"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_EMPTY_NO_MAP"
+msgid "No map loaded"
+msgstr "无地理数据"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_BODY_HOW_TO_LOAD"
+msgid "Load one with rfmap"
+msgstr "用 rfmap 加载"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_HINT_PICKED"
+msgid "OK open  # next  Back"
+msgstr "OK 选择  # 下一  返回"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_HINT"
+msgid "Up Dn zoom  2468 move  Back"
+msgstr "上下 大小  2468 移动  返回"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_TOAST_STATIONS_HIDDEN"
+msgid "APRS stations hidden"
+msgstr "APRS 已关"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_TOAST_STATIONS_SHOWN"
+msgid "APRS stations shown"
+msgstr "APRS 已开"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_TOAST_NO_POSITION"
+msgid "No position: set one in Settings > Location"
+msgstr "无位置：请先设置位置"
 
 #: core/ui/ui_menus.c
 msgctxt "HUB_ROW_LAST_CALLER"

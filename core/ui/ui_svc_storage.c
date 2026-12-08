@@ -1679,3 +1679,27 @@ static bool key_set(uint8_t id, int32_t value)
 	return true;
 }
 #endif
+
+#if CONFIG_MAP
+// Tools > Map reads its pack straight from the map area (hal_flash_map_t.map_*), under the storage lock: a write to
+// the area (the debug link's MAP command) holds it between its erases
+uint32_t ui_svc_map_size(void)
+{
+	const hal_flash_map_t *m = storage_map();
+	if (m == NULL || board.flash == NULL || m->map_size == 0u || m->map_addr > board.flash->size ||
+	    m->map_size > board.flash->size - m->map_addr)
+		return 0;
+	return m->map_size;
+}
+
+bool ui_svc_map_read(uint32_t off, void *buf, uint32_t len)
+{
+	uint32_t size = ui_svc_map_size();
+	if (off > size || len > size - off)
+		return false;
+	storage_lock();
+	bool ok = board.flash->read(storage_map()->map_addr + off, buf, len);
+	storage_unlock();
+	return ok;
+}
+#endif

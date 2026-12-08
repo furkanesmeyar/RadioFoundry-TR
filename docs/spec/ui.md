@@ -108,6 +108,15 @@ Core code never includes a board header and never tests a radio define. What dif
 descriptor: the display geometry and insets (`hal_display_t`), and the key map (`board.keymap`), which turns keys
 into logical actions (`hal_input.h`).
 
+
+### Menu icons
+
+The hub, Tools and the first page of Settings show an 8 x 8 icon between a row's number key and its label
+(`ui_item_t.icon`, `core/ui/icons.c`). The icon is drawn in the highlight color off the focus on a color panel (the
+row's text color on the focus, on a dimmed row and on a 1 bpp panel), doubled where the list font is 16 px or taller
+and left out where it is under 10 px (the 128 x 64 class, whose rows have no room). A row without a number key keeps
+the number's cell, so the icons line up. Other lists have none: their values need the width.
+
 ## 2. Screens and the stack
 
 The stack holds up to 6 frames; Home is frame 0. Each screen is a `ui_scr_def_t` (`ui_nav.h`): a name (the debug

@@ -4,6 +4,7 @@
 // docs/ux/wireframes). Regions top to bottom: status strip, place, talk target, activity, hint row.
 #include <string.h>
 #include "board.h"
+#include "icons.h"
 #include "ui_screens.h"
 #include "fmt.h"
 #include "i18n.h"
@@ -3453,6 +3454,7 @@ void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l
 		it.label[0] = it.value[0] = 0;
 		it.num = 0;
 		it.flags = 0;
+		it.icon = 0;
 		l->item(i, &it);
 		int ry = y + r * L->row_h;
 		bool focus = i == l->focus && !(it.flags & UI_ITEM_INFO);
@@ -3476,6 +3478,14 @@ void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l
 		if (it.num) {
 			char n[3] = { it.num, ' ', 0 };
 			x = gfx_text(f, x, ry + pad, n, focus ? fg : (gfx_bpp() == 1 ? fg : ui_col.dim));
+		}
+		int iw = it.icon ? ui_icon_width(f) : 0;
+		if (iw > 0 && !it.num)
+			x += gfx_text_width(f, "0 ");	// a row past the number keys: its icon under the others
+		if (iw > 0) {	// in the highlight color off the focus on a color panel, as the screen's accent
+			bool accent = !focus && gfx_bpp() != 1 && !(it.flags & UI_ITEM_DIM);
+			ui_icon_draw(it.icon, f, x, ry + (L->row_h - ui_icon_size(f)) / 2, accent ? ui_col.focus : fg);
+			x += iw;
 		}
 		char val[48];
 		if (it.flags & UI_ITEM_EDIT) {

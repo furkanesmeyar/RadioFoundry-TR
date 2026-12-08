@@ -104,6 +104,25 @@ int main(void)
 #else
 	CHECK(same_glyph(&font_8x16, 0xF1, 'n') && !font_8x16.latin1);
 #endif
+	// Turkish (ISO 8859-9): a build with it draws its own six letters in place of Eth, Y acute and Thorn, made from the
+	// font's glyphs (S with cedilla is S plus something); the 5x8 font folds them to the plain letter
+#if CONFIG_LANG_TR
+	uint8_t trl = lang_find('t' << 8 | 'r');
+	CHECK(trl != LANG_ENGLISH && lang_built(trl) && strcmp(lang_name(trl), "T\xFCrk\xE7" "e") == 0);
+	CHECK(same_glyph(&font_5x8, 0xDE, 'S') && same_glyph(&font_5x8, 0xFD, 'i') && same_glyph(&font_5x8, 0xF0, 'g'));
+	static const font_t *const tr_fonts[] = { &font_6x12, &font_8x16, &font_12x24, &font_16x32, &font_aa_8x16 };
+	for (unsigned i = 0; i < sizeof tr_fonts / sizeof tr_fonts[0]; i++) {
+		const font_t *f = tr_fonts[i];
+		CHECK(f->tr_bits != NULL);
+		for (const char *c = FONT_TR_CODES; *c; c++) {
+			int tt, rr;
+			CHECK(font_glyph(f, (uint8_t)*c, &tt, &rr) != NULL && rr > 0);
+		}
+		CHECK(!same_glyph(f, 0xDE, 'S') && !same_glyph(f, 0xFE, 's'));
+		CHECK(!same_glyph(f, 0xF0, 'g') && !same_glyph(f, 0xFD, 'i') && !same_glyph(f, 0xDD, 'I'));
+	}
+	CHECK(font_fold('\xDE') == 'S' && font_fold('\xFD') == 'i' && font_fold('\xD0') == 'G');
+#endif
 	// The glyph bytes below the Latin-1 range keep their meaning
 	int t, r;
 	CHECK(font_glyph(&font_8x16, 0x82, &t, &r) != NULL);

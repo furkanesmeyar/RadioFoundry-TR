@@ -150,8 +150,9 @@ is one only where the board receives that mode at the channel's rate, never as a
 starts its engine, probes a carrier for up to 700 ms and holds for a call that plays. The air interface runs one engine
 at a time, so with P25 on one side and NXDN on the other each hop stops one engine and starts the other. The UI
 refuses a trunked channel (P25 or Tier III) at once; a mode the board can't receive is refused by the radio core, and
-the watch doesn't start. The panes name the mode and show no tone or bandwidth for it, and don't show the caller of a
-P25 or NXDN call.
+the watch doesn't start. The panes name the mode and show no tone or bandwidth for it. A P25 or NXDN call shows its
+caller's unit and talk group ("1234 TG 100", a unit call "1234 > ID 5678") once its link control gives them, as Home
+does; until then the mode's word ("P25 call").
 
 ### 2.2 A second receiver
 

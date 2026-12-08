@@ -548,6 +548,10 @@ spec = "docs/spec/ui.md"
 switch = "LANG_FR"
 spec = "docs/spec/ui.md"
 
+[feature.lang_tr]
+switch = "LANG_TR"
+spec = "docs/spec/ui.md"
+
 [feature.lang_zh]
 switch = "LANG_ZH"
 spec = "docs/spec/ui.md"
@@ -568,6 +572,15 @@ spec = "docs/spec/ui.md"
 [feature.lang_default_fr]
 switch = "LANG_DEFAULT_FR"
 spec = "docs/spec/ui.md"
+
+[feature.lang_default_tr]
+switch = "LANG_DEFAULT_TR"
+spec = "docs/spec/ui.md"
+
+[feature.map]
+switch = "MAP"
+spec = "docs/spec/map.md"
+source = ["core/map/map_pack.c", "core/ui/map_draw.c", "core/ui/ui_map.c", "core/debuglink/debuglink_map.c"]
 
 [feature.lang_default_zh]
 switch = "LANG_DEFAULT_ZH"

@@ -1,0 +1,4 @@
+{"type": "FeatureCollection", "features": [
+ {"type": "Feature", "properties": {"type": "Major Highway", "scalerank": 3}, "geometry": {"type": "LineString", "coordinates": [[32.1, 39.6], [32.85, 39.93], [33.4, 40.3]]}},
+ {"type": "Feature", "properties": {"type": "Road", "scalerank": 7}, "geometry": {"type": "LineString", "coordinates": [[32.2, 40.2], [33.3, 39.7]]}}
+]}

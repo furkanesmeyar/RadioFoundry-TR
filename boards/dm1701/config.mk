@@ -7,6 +7,12 @@
 # Safe area: the lens hides about 5 px left and right (bench, 2026-10-09). Top and bottom are 0: the 5 px there were
 # dead space on the radio (owner, 2026-10-11). Left and right stay 5 until checked on the radio the same way
 CONFIG_DISPLAY_INSET ?= 5
+# Fork: English and Turkish only (Spanish off), and the radio starts in Turkish (core/ui/lang/tr.po, docs/build-config.md)
+CONFIG_LANG_TR ?= y
+CONFIG_LANG_ES ?= n
+CONFIG_LANG_DEFAULT_TR ?= y
+# Fork: Tools > Map, its pack in the last 768 KB of the data flash (boards/uv380_family/flash_uvf.c)
+CONFIG_MAP ?= y
 CONFIG_DISPLAY_INSET_TOP ?= 0
 CONFIG_DISPLAY_INSET_BOTTOM ?= 0
 # APRS receive takes the HR_C6000's FM receive audio from the I2S stream (docs/spec/aprs.md 5.3). The iGate (RF to
@@ -16,8 +22,9 @@ MAXIMAL_VARS := LTO=1
 # Left out of tools/ci.sh's maximal configuration: PPP stands in for the USB network adapter on UART-only radios
 # (docs/spec/ppp.md), and this one has the adapter; the APRS iGate is off by default (above); French, off by
 # default, so that the maximal build keeps satellite tracking and still fits the app region; Chinese stays out too
-# (its glyph table does not fit beside the rest)
-MAXIMAL_SKIP := NET_PPP APRS_IGATE LANG_FR LANG_ZH LANG_DEFAULT_ZH
+# (its glyph table does not fit beside the rest). Fork: Spanish and Italian out too, so the maximal build keeps Turkish
+# and Tools > Map, which this build ships with
+MAXIMAL_SKIP := NET_PPP APRS_IGATE LANG_FR LANG_ZH LANG_DEFAULT_ZH LANG_ES LANG_DEFAULT_ES LANG_IT LANG_DEFAULT_IT
 
 # What the radio's hardware can't do, one switch per line with the reason (tools/boards.py checks there is one;
 # docs/build-config.md, "Unsupported, not written, unconfirmed"): ci's maximal configuration leaves these off

@@ -107,6 +107,10 @@ WEAK bool ui_svc_position(ui_position_t *out) { (void)out; return false; }
 #if CONFIG_GPS && CONFIG_POSITION && CONFIG_SATELLITE_TLE
 WEAK bool ui_svc_position_save_gps(void) { return false; }
 #endif
+#if CONFIG_MAP
+WEAK uint32_t ui_svc_map_size(void) { return 0; }
+WEAK bool ui_svc_map_read(uint32_t off, void *buf, uint32_t len) { (void)off; (void)buf; (void)len; return false; }
+#endif
 #if CONFIG_SATELLITE_TLE
 WEAK uint8_t ui_svc_satellite_count(void) { return 0; }
 WEAK bool ui_svc_satellite_get(uint8_t index, satellite_record_t *record)

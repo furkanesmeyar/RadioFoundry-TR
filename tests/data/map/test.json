@@ -1,0 +1,17 @@
+{
+  "name": "Test Ğİ",
+  "bbox": [32.0, 39.5, 33.5, 40.4],
+  "center": [32.85, 39.93],
+  "zoom": 9,
+  "attribution": "osm",
+  "levels": [
+    { "zoom": 8, "layers": [
+      { "src": "test.geojson", "kind": "land" },
+      { "src": "test_lines.geojson", "kind": "ne_roads" },
+      { "src": "test_places.geojson", "kind": "city", "min_pop": 100000 } ] },
+    { "zoom": 11, "layers": [
+      { "src": "test.geojson", "kind": "land" },
+      { "src": "test_lines.geojson", "kind": "ne_roads" },
+      { "src": "test_places.geojson", "kind": "city", "min_pop": 100000 } ] }
+  ]
+}

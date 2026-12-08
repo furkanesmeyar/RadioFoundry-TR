@@ -27,7 +27,8 @@ language in core/ui/lang/<code>.po, an entry per key (its msgctxt).
                                     each (renamed together, so names may swap). Run --sync afterwards
 
 A string in a catalog is written as UTF-8. The radio draws one byte a character: ASCII, the Latin-1 letters (U+00A0 to
-U+00FF) and the extra glyphs of core/ui/font.h, written here as the characters they stand for. Text alternates
+U+00FF), the six Turkish letters of ISO 8859-9 (LATIN5) and the extra glyphs of core/ui/font.h, written here as the
+characters they stand for. Text alternates
 (TEXT_ALT_OPEN, _NEXT, _CLOSE) are written {longest|shorter|...}.
 """
 import glob
@@ -55,6 +56,10 @@ MACROS = {
 }
 BYTE_TO_TEXT = {b: t for b, t in MACROS.values()}
 TEXT_TO_BYTE = {t: b for b, t in MACROS.values()}
+# The six Turkish letters ISO 8859-9 puts where Latin-1 has Icelandic and Latin letters (Eth, Y acute, Thorn): a build
+# with CONFIG_LANG_TR draws these bytes as the Turkish letters (core/ui/fonts.c, core/ui/fonts/turkish.inc)
+LATIN5 = {"\u011e": 0xD0, "\u0130": 0xDD, "\u015e": 0xDE, "\u011f": 0xF0, "\u0131": 0xFD, "\u015f": 0xFE}
+TEXT_TO_BYTE.update(LATIN5)
 MAX_BYTES = 255
 
 

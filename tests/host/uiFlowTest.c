@@ -425,6 +425,11 @@ static const flow_t flows[] = {
 	{ "11 dual watch modes: P25 channel", "p25 chkind:3,p25 up down quick 7", "", "dual=1 sel=A shows=P25 hides=FM", 0, false },
 	{ "11 dual watch modes: P25 call", "p25 chkind:3,p25 up down quick 7 tune:a", "fmrx",
 	  "dual=1 shows=P25_call hides=FM_signal hides=DMR_call", 0, false },
+	// The pane names the caller's unit and talk group once the call's link control gives them, as Home does
+	{ "11 dual watch modes: P25 caller", "p25 chkind:3,p25 up down quick 7 tune:a", "p25rx:1234,100",
+	  "dual=1 shows=1234_TG_100 hides=P25_call", 0, false },
+	{ "11 dual watch modes: P25 unit call", "p25 chkind:3,p25 up down quick 7 tune:a", "p25rx:1234,5678,u",
+	  "dual=1 shows=1234_>_ID_5678", 0, false },
 #endif
 #if CONFIG_NXDN
 	{ "11 dual watch modes: NXDN VFO", "dlvfo:438800000 dlmode:nxdn quick 7", "",
@@ -432,6 +437,8 @@ static const flow_t flows[] = {
 	{ "11 dual watch modes: NXDN channel", "nxdn chkind:3,nxdn up down quick 7", "", "dual=1 sel=A shows=NXDN hides=FM", 0, false },
 	{ "11 dual watch modes: NXDN call", "nxdn chkind:3,nxdn up down quick 7 tune:a", "fmrx",
 	  "dual=1 shows=NXDN_call hides=FM_signal hides=DMR_call", 0, false },
+	{ "11 dual watch modes: NXDN caller", "nxdn chkind:3,nxdn up down quick 7 tune:a", "nxdnrx:321,40",
+	  "dual=1 shows=321_TG_40 hides=NXDN_call", 0, false },
 #endif
 	// Settings > Advanced > Hardware (last row): OK steps a choice without storing ("*"), holding OK stores it
 	{ "S hardware options open", "hwopt", "ok 7 up ok up ok", "screen=hwopt shows=Not_set", 6, false },
@@ -1116,6 +1123,27 @@ static const flow_t flows[] = {
 	{ "G GPS signal page", "ok 6 2", "3", "shows=9_of_14_in_the_fix", 1, false },
 	{ "G GPS grid page", "ok 6 2", "4", "shows=FN42li", 1, false },
 	{ "G GPS pages wrap", "ok 6 2", "up down", "shows=Status", 2, false },
+	// Tools > Map (CONFIG_MAP, ui_map.c): the last tool, without a number; the pack is tests/data/map's (make builds it)
+	{ "M map opens on our position", "mappack:out/map_test.rfmap gpsat:39.93,32.85", "ok 6 up ok",
+	  "screen=map shows=(c)OSM shows=Test", 4, false },
+	{ "M map zooms and moves", "mappack:out/map_test.rfmap gpsat:39.93,32.85 ok 6 up ok", "up up down 2 4 6 8 5 0",
+	  "screen=map", 9, false },
+	// The APRS layer: # picks the station nearest the middle and the strip names it, OK opens its page, which has
+	// Show on map; 7 hides the layer
+	{ "M map picks an APRS station", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprsat:TA2ABC-9,39.94,32.86,/> "
+	  "ok 6 up ok", "ctx", "screen=map shows=TA2ABC-9 shows=OK_open", 1, false },
+	{ "M map opens the picked station", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprsat:TA2ABC-9,39.94,32.86,/> "
+	  "ok 6 up ok ctx", "ok", "screen=aprs-station shows=Show_on_map", 1, false },
+	{ "M station page back to the map", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprsat:TA2ABC-9,39.94,32.86,/> "
+	  "ok 6 up ok ctx ok", "down ok", "screen=map shows=TA2ABC-9", 2, false },
+	{ "M map Back lets go of the station first", "mappack:out/map_test.rfmap gpsat:39.93,32.85 "
+	  "aprsat:TA2ABC-9,39.94,32.86,/> ok 6 up ok ctx", "back", "screen=map hides=OK_open", 1, false },
+	{ "M map hides the stations", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprsat:TA2ABC-9,39.94,32.86,/> "
+	  "ok 6 up ok", "7", "screen=map hides=TA2ABC-9 toast=APRS_stations_hidden", 1, false },
+	{ "M map without stations", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprs:evict ok 6 up ok", "ctx",
+	  "toast=No_APRS_stations_with_a_position", 1, false },
+	{ "M map without a pack says how to load one", "mappack:", "ok 6 up ok", "screen=map shows=No_map_loaded", 4,
+	  false },
 	{ "A KISS on USB", "ok 6 8", "up up up up ok", "aprs_kiss=1", 5, false },
 	// SSID: the last row (set once); OK steps up and wraps, a long OK steps back
 	{ "A SSID shows the default", "ok 6 8", "up", "focus=SSID shows=7 aprs_ssid=7", 1, false },
@@ -2011,35 +2039,36 @@ static void heard_checks(void)
 	}
 }
 
-// Detail rows remain reachable on the smallest panel; only Message opens another screen.
+// Detail rows remain reachable on the smallest panel; Message and Show on map (CONFIG_MAP, a station with a position:
+// the second row) open another screen.
 static void station_checks(void)
 {
 	static const struct { const char *name, *script; } cases[] = {
-		{ "position", "wait:600000 ok 6 8 up up up ok ok expect:screen=aprs-station expect:count=10 "
-		  "down expect:shows=14.5_km_NE down expect:shows=1m down expect:shows=Direct "
+		{ "position", "wait:600000 ok 6 8 up up up ok ok expect:screen=aprs-station expect:count=11 "
+		  "down down expect:shows=14.5_km_NE down expect:shows=1m down expect:shows=Direct "
 		  "down expect:shows=10m down expect:shows=19_km/h down expect:shows=40 "
 		  "down expect:shows=/> down expect:shows=On_the_road down expect:focus=Packets expect:shows=3 "
 		  "ok expect:screen=aprs-station" },
-		{ "no local position", "aprs:nopos ok 6 8 up up up ok ok expect:count=8 down expect:shows=Heard" },
-		{ "no speed", "aprs:nospeed ok 6 8 up up up ok ok expect:count=7 down down down down expect:shows=/>" },
+		{ "no local position", "aprs:nopos ok 6 8 up up up ok ok expect:count=9 down down expect:shows=Heard" },
+		{ "no speed", "aprs:nospeed ok 6 8 up up up ok ok expect:count=8 down down down down down expect:shows=/>" },
 		{ "no station position", "ok 6 8 up up up ok down ok expect:count=5 down down "
 		  "expect:shows=Via_digipeater down expect:shows=At_home down expect:shows=Packets" },
-		{ "speed unknown", "aprs:speedunknown ok 6 8 up up up ok ok expect:count=8 "
-		  "down down down down expect:focus=Course expect:shows=40 expect:hides=Speed" },
-		{ "course unknown", "aprs:courseunknown ok 6 8 up up up ok ok expect:count=8 "
-		  "down down down down expect:focus=Speed expect:shows=19_km/h down expect:focus=Symbol" },
-		{ "known zero motion", "aprs:zero ok 6 8 up up up ok ok expect:count=9 "
-		  "down down down down expect:focus=Speed expect:shows=0_km/h down expect:focus=Course expect:shows=0" },
-		{ "equal ages", "wait:600000 aprs:sameage ok 6 8 up up up ok ok expect:count=9 "
-		  "down down expect:focus=Heard expect:shows=1m down expect:focus=Direct down expect:focus=Speed" },
+		{ "speed unknown", "aprs:speedunknown ok 6 8 up up up ok ok expect:count=9 "
+		  "down down down down down expect:focus=Course expect:shows=40 expect:hides=Speed" },
+		{ "course unknown", "aprs:courseunknown ok 6 8 up up up ok ok expect:count=9 "
+		  "down down down down down expect:focus=Speed expect:shows=19_km/h down expect:focus=Symbol" },
+		{ "known zero motion", "aprs:zero ok 6 8 up up up ok ok expect:count=10 "
+		  "down down down down down expect:focus=Speed expect:shows=0_km/h down expect:focus=Course expect:shows=0" },
+		{ "equal ages", "wait:600000 aprs:sameage ok 6 8 up up up ok ok expect:count=10 "
+		  "down down down expect:focus=Heard expect:shows=1m down expect:focus=Direct down expect:focus=Speed" },
 		{ "position lost while open", "wait:600000 ok 6 8 up up up ok ok aprs:stationnopos down "
 		  "expect:count=6 expect:shows=Q4WABC-15 expect:focus=Heard expect:hides=km "
 		  "down expect:focus=Direct down expect:focus=Symbol" },
-		{ "empty text and symbol", "aprs:emptytext ok 6 8 up up up ok ok expect:count=7 "
+		{ "empty text and symbol", "aprs:emptytext ok 6 8 up up up ok ok expect:count=8 "
 		  "up expect:focus=Packets up expect:focus=Course" },
 		{ "retained text", "aprs:longtext ok 6 8 up up up ok ok up up "
 		  "expect:focus=12345678901234567890123" },
-		{ "reordered detail", "ok 6 8 up up up ok ok aprs:reorder down expect:count=9 "
+		{ "reordered detail", "ok 6 8 up up up ok ok aprs:reorder down expect:count=10 "
 		  "expect:shows=Q4WABC-15 expect:shows=14.5_km_NE up ok expect:screen=compose expect:shows=Q4WABC-15" },
 		{ "evicted", "ok 6 8 up up up ok ok aprs:evict down expect:count=2 expect:shows=No_longer_in_list "
 		  "up ok expect:screen=compose expect:shows=Q4WABC-15" },

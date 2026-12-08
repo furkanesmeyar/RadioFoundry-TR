@@ -1022,7 +1022,7 @@ msgctxt "APRS_TITLE_HEARD"
 msgid "Heard"
 msgstr "Entendu"
 
-#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_screens.c
+#: core/ui/ui_aprs.c core/ui/ui_map.c core/ui/ui_menus.c core/ui/ui_screens.c
 msgctxt "HINT_BACK"
 msgid "Back"
 msgstr "Retour"
@@ -1041,6 +1041,11 @@ msgstr "Message"
 msgctxt "APRS_BODY_STATION_GONE"
 msgid "No longer in list"
 msgstr "Plus dans la liste"
+
+#: core/ui/ui_aprs.c
+msgctxt "MAP_ROW_SHOW"
+msgid "Show on map"
+msgstr "Voir sur la carte"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_DISTANCE"
@@ -1546,6 +1551,51 @@ msgstr "Param. > Position"
 msgctxt "GPS_HINT"
 msgid "Up Down page  Back"
 msgstr "Haut/Bas page  Ret."
+
+#: core/ui/ui_map.c
+msgctxt "MAP_TOAST_NO_STATIONS"
+msgid "No APRS stations with a position"
+msgstr "Aucune station APRS avec position"
+
+#: core/ui/ui_map.c core/ui/ui_menus.c
+msgctxt "MAP_TITLE"
+msgid "Map"
+msgstr "Carte"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_EMPTY_NO_MAP"
+msgid "No map loaded"
+msgstr "Aucune carte chargée"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_BODY_HOW_TO_LOAD"
+msgid "Load one with rfmap"
+msgstr "Chargez-la avec rfmap"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_HINT_PICKED"
+msgid "OK open  # next  Back"
+msgstr "OK ouvrir  # suiv.  Retour"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_HINT"
+msgid "Up Dn zoom  2468 move  Back"
+msgstr "Haut/Bas zoom  2468 dépl.  Retour"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_TOAST_STATIONS_HIDDEN"
+msgid "APRS stations hidden"
+msgstr "Stations APRS masquées"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_TOAST_STATIONS_SHOWN"
+msgid "APRS stations shown"
+msgstr "Stations APRS affichées"
+
+#: core/ui/ui_map.c
+msgctxt "MAP_TOAST_NO_POSITION"
+msgid "No position: set one in Settings > Location"
+msgstr "Pas de position : Réglages > Position"
 
 #: core/ui/ui_menus.c
 msgctxt "HUB_ROW_LAST_CALLER"

@@ -73,6 +73,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "ui_sim.h"
 #if CONFIG_SATELLITE_TLE
 #include "satellite/store.h"
@@ -515,6 +516,7 @@ static bool usb_net;	// the USB personality (Tools > USB network)
 static bool usb_up;	// the computer has brought the network adapter up (hal_netif_t.up)
 
 // APRS (Tools > APRS, core/ui/ui_aprs.c): a small stand-in for the engine's view and configuration
+static int32_t sim_lat_e7 = 423601000, sim_lon_e7 = -710589000;	// gpsat:<lat>,<lon> moves it
 static struct {
 	bool off;		// "aprs:off": not in this build
 	bool no_call;		// "aprs:nocall": no callsign anywhere
@@ -527,6 +529,14 @@ static struct {
 	bool no_pos;		// "aprs:nopos": no position of our own (no GPS fix, no fixed position)
 	aprs_cfg_t cfg;
 	uint32_t sent;
+	// aprsat:<call>,<lat>,<lon>,<table><code>[,<minutes ago>]: more stations, with a position (Tools > Map's layer)
+	uint8_t extra;
+	struct {
+		char call[AX25_CALL_LEN + 4];
+		int32_t lat, lon;
+		char table, code;
+		uint32_t ago_ms;
+	} extras[8];
 } aprs_sim;
 static void aprs_sim_reset(void)
 {
@@ -566,9 +576,23 @@ bool ui_svc_aprs_send_now(void)
 	aprs_sim.sent++;
 	return true;
 }
-uint8_t ui_svc_aprs_station_count(void) { return aprs_sim.off || aprs_sim.evicted ? 0 : 2; }
+uint8_t ui_svc_aprs_station_count(void) { return aprs_sim.off || aprs_sim.evicted ? 0 : (uint8_t)(2u + aprs_sim.extra); }
 bool ui_svc_aprs_station(uint8_t i, aprs_station_t *out)
 {
+	if (!aprs_sim.off && !aprs_sim.evicted && i >= 2 && i < 2u + aprs_sim.extra) {
+		const __typeof__(aprs_sim.extras[0]) *e = &aprs_sim.extras[i - 2];
+		memset(out, 0, sizeof *out);
+		strcpy(out->call, e->call);
+		out->heard_ms = out->pos_ms = now_ms > e->ago_ms ? now_ms - e->ago_ms : 0;
+		out->lat = e->lat;
+		out->lon = e->lon;
+		out->has_pos = out->direct = true;
+		out->sym_table = e->table;
+		out->sym_code = e->code;
+		out->speed_kn = out->course = 0xFFFFu;
+		out->count = 1;
+		return true;
+	}
 	static const char *const calls[] = { "Q4WABC-15", "QJ4XYZ" };	// the longest call there is, and one without a position
 	if (aprs_sim.off || aprs_sim.evicted || i >= 2)
 		return false;
@@ -603,6 +627,14 @@ bool ui_svc_aprs_range(const aprs_station_t *s, uint32_t *m, uint16_t *deg)
 {
 	if (aprs_sim.off || aprs_sim.no_call || aprs_sim.no_pos || !s->has_pos)
 		return false;
+	if (strcmp(s->call, "Q4WABC-15") != 0) {	// an aprsat: station: from the GPS fix (flat earth: a few km)
+		double dn = (s->lat - sim_lat_e7) / 1e7 * 111195.0;
+		double de = (s->lon - sim_lon_e7) / 1e7 * 111195.0 * cos(sim_lat_e7 / 1e7 * 3.14159265 / 180.0);
+		*m = (uint32_t)sqrt(dn * dn + de * de);
+		double b = atan2(de, dn) * 180.0 / 3.14159265;
+		*deg = (uint16_t)(b < 0 ? b + 360.0 : b);
+		return true;
+	}
 	*m = 14461;
 	*deg = 40;
 	return true;
@@ -2291,13 +2323,14 @@ enum { SIM_GPS_NONE, SIM_GPS_SEARCH, SIM_GPS_FIX };
 static uint8_t sim_gps;
 static const hal_gps_t sim_gps_hal;	// every hook NULL: fitted, always on
 
+
 bool ui_svc_position(ui_position_t *out)
 {
 	memset(out, 0, sizeof(*out));
 	out->fix = sim_gps != SIM_GPS_SEARCH;
 	out->sats = 9;
-	out->lat_e7 = 423601000;
-	out->lon_e7 = -710589000;
+	out->lat_e7 = sim_lat_e7;
+	out->lon_e7 = sim_lon_e7;
 	out->alt_m = 43;
 	out->alt_ok = true;
 	out->mode = 3;
@@ -2308,6 +2341,49 @@ bool ui_svc_position(ui_position_t *out)
 	out->utc_hms = 123519;
 	return true;
 }
+
+#if CONFIG_MAP
+// Tools > Map's pack: a file (mappack:<path>, or RFOUNDRY_MAP_PACK for the gallery) in a map area of the DM-1701's
+// size; the rest of the area reads erased
+#define SIM_MAP_AREA	0xC0000u
+static uint8_t *sim_map;
+static uint32_t sim_map_len;
+
+static void sim_map_load(const char *path)
+{
+	free(sim_map);
+	sim_map = NULL;
+	sim_map_len = 0;
+	FILE *f = path != NULL && path[0] ? fopen(path, "rb") : NULL;
+	if (f == NULL)
+		return;
+	sim_map = malloc(SIM_MAP_AREA);
+	if (sim_map != NULL)
+		sim_map_len = (uint32_t)fread(sim_map, 1, SIM_MAP_AREA, f);
+	fclose(f);
+}
+
+uint32_t ui_svc_map_size(void)
+{
+	static bool tried;
+	if (!tried) {
+		tried = true;
+		if (sim_map == NULL)
+			sim_map_load(getenv("RFOUNDRY_MAP_PACK"));
+	}
+	return SIM_MAP_AREA;
+}
+
+bool ui_svc_map_read(uint32_t off, void *buf, uint32_t len)
+{
+	if (off > SIM_MAP_AREA || len > SIM_MAP_AREA - off)
+		return false;
+	uint8_t *o = buf;
+	for (uint32_t i = 0; i < len; i++)
+		o[i] = off + i < sim_map_len ? sim_map[off + i] : 0xFFu;
+	return true;
+}
+#endif
 
 #if CONFIG_SATELLITE_TLE
 static uint8_t sim_satellite_selected;
@@ -2683,6 +2759,11 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	board.caps = maps[map].caps;
 	board.gps = NULL;
 	sim_gps = SIM_GPS_NONE;
+	sim_lat_e7 = 423601000;		// gpsat: back to the default fix
+	sim_lon_e7 = -710589000;
+#if CONFIG_MAP
+	sim_map_load(getenv("RFOUNDRY_MAP_PACK"));	// mappack: back to none (or the gallery's)
+#endif
 	board.bands = bands;
 	board.band_count = sizeof bands / sizeof bands[0];
 	board.power_count = sizeof power_names / sizeof power_names[0];
@@ -3837,6 +3918,36 @@ static bool run_token(char *t, char *err, size_t len)
 				snprintf(err, len, "can't write %s", path);
 				return false;
 			}
+		}
+		return true;
+	}
+#if CONFIG_MAP
+	if (strcmp(t, "mappack") == 0 && arg != NULL) {	// mappack:<file>: Tools > Map's pack (empty: none)
+		sim_map_load(arg);
+		return true;
+	}
+#endif
+	if (strcmp(t, "aprsat") == 0 && arg != NULL && aprs_sim.extra < 8) {
+		__typeof__(aprs_sim.extras[0]) *e = &aprs_sim.extras[aprs_sim.extra];
+		double la = 0, lo = 0;
+		char sym[3] = "/.";
+		unsigned ago = 2;
+		memset(e, 0, sizeof *e);
+		if (sscanf(arg, "%11[^,],%lf,%lf,%2[^,],%u", e->call, &la, &lo, sym, &ago) >= 3) {
+			e->lat = (int32_t)(la * 1e7);
+			e->lon = (int32_t)(lo * 1e7);
+			e->table = sym[0];
+			e->code = sym[1];
+			e->ago_ms = ago * 60000u;
+			aprs_sim.extra++;
+		}
+		return true;
+	}
+	if (strcmp(t, "gpsat") == 0 && arg != NULL) {	// gpsat:<lat>,<lon> in degrees: where the GPS fix is
+		double la = 0, lo = 0;
+		if (sscanf(arg, "%lf,%lf", &la, &lo) == 2) {
+			sim_lat_e7 = (int32_t)(la * 1e7);
+			sim_lon_e7 = (int32_t)(lo * 1e7);
 		}
 		return true;
 	}
