@@ -20,6 +20,9 @@ static bool have_pack;
 static map_view_t view;
 static bool have_me;
 static uint32_t me_x, me_y;
+// The last whole draw (map_draw_screen keeps its pixels while nothing on the map changed)
+static uint32_t drawn_sig, drawn_strips, drawn_hints;
+static bool drawn_valid;
 
 #if CONFIG_APRS_RX
 #define C_STATION	RGB565(0xD0, 0x1C, 0x5B)	// a station heard lately
@@ -68,6 +71,7 @@ static void go_home_view(void)
 
 static void map_enter(void)
 {
+	drawn_valid = false;
 #if CONFIG_APRS_RX
 	str_copy(picked, sizeof picked, focus);
 	focus[0] = '\0';
@@ -328,11 +332,79 @@ static void draw_scale(int x, int y, int max_px)
 	map_text_halo(f, x + len + 3, y - f->h + 1, buf, MAP_C_TEXT, MAP_C_HALO);
 }
 
+static const char *picked_hint(void)
+{
+#if CONFIG_APRS_RX
+	if (picked[0] && !layer_off)
+		return TR(MAP_HINT_PICKED, "OK open  # next  Back");
+#endif
+	return TR(MAP_HINT, "Up Dn zoom  2468 move  Back");
+}
+
+// What the map part of the screen shows: when none of it changed since this screen drew last, a redraw (the status
+// strip's, dual watch's view changes: several a second) keeps the map's pixels and repaints the strip and the hint
+// row only. A whole draw takes about a quarter of a second on the radio (the pack is read from the data flash)
+
+static uint32_t mix(uint32_t h, uint32_t v)
+{
+	return (h ^ v) * 16777619u;
+}
+
+static uint32_t content_sig(void)
+{
+	uint32_t h = 2166136261u;
+	h = mix(h, view.cx);
+	h = mix(h, view.cy);
+	h = mix(h, view.zoom);
+	h = mix(h, (uint32_t)gfx_width() << 16 | (uint32_t)gfx_height());
+	h = mix(h, have_me ? me_x : 0u);
+	h = mix(h, have_me ? me_y : 1u);
+	h = mix(h, (uint32_t)(uintptr_t)ui_st.toast);	// a toast may cover the map: its end needs the map again
+	h = mix(h, ui_st.banner.kind);
+	h = mix(h, (uint32_t)ui_st.volbar);
+	h = mix(h, ui_col.bg);				// the theme
+#if CONFIG_APRS_RX
+	h = mix(h, layer_off);
+	for (const char *c = picked; *c; c++)
+		h = mix(h, (uint8_t)*c);
+	if (!layer_off) {
+		bool any = false;
+		uint8_t n = ui_svc_aprs_station_count();
+		for (uint8_t i = 0; i < n; i++) {
+			aprs_station_t s;
+			if (ui_svc_aprs_station(i, &s) && s.has_pos) {
+				h = mix(h, (uint32_t)s.lat);
+				h = mix(h, (uint32_t)s.lon);
+				h = mix(h, s.pos_ms);
+				any = true;
+			}
+		}
+		if (any)
+			h = mix(h, ui_st.now_ms / 60000u);	// ages: the strip's, and gray after 30 minutes
+	}
+#endif
+	return h;
+}
+
 static void map_draw_screen(void)
 {
+	int bottom = gfx_height() - ui_layout.small->h - 2;
+	uint32_t sig = have_pack ? content_sig() : 0u;
+	// Another screen drew in between (the counters moved past this screen's own draw): the map is gone, draw it all
+	bool keep = have_pack && drawn_valid && sig == drawn_sig && ui_strip_draws == drawn_strips &&
+		ui_hint_draws == drawn_hints;
+	if (keep) {
+		gfx_fill(0, 0, gfx_width(), view.y, ui_col.bg);
+		gfx_fill(0, bottom, gfx_width(), gfx_height() - bottom, ui_col.bg);
+		ui_draw_top(ui_view(), &ui_st, TR(MAP_TITLE, "Map"), pack.name);
+		ui_draw_bottom(&ui_st, picked_hint());
+		ui_draw_banner(&ui_st);
+		drawn_strips = ui_strip_draws;
+		drawn_hints = ui_hint_draws;
+		return;
+	}
 	gfx_clear(ui_col.bg);
 	int top = ui_draw_top(ui_view(), &ui_st, TR(MAP_TITLE, "Map"), have_pack ? pack.name : NULL);
-	int bottom = gfx_height() - ui_layout.small->h - 2;
 	if (!have_pack) {
 		const font_t *f = ui_layout.small;
 		int y = top + 4;
@@ -382,15 +454,12 @@ static void map_draw_screen(void)
 			      MAP_C_TEXT, MAP_C_HALO);
 	}
 	gfx_clip_off();
-#if CONFIG_APRS_RX
-	if (picked[0] && !layer_off) {
-		ui_draw_bottom(&ui_st, TR(MAP_HINT_PICKED, "OK open  # next  Back"));
-		ui_draw_banner(&ui_st);
-		return;
-	}
-#endif
-	ui_draw_bottom(&ui_st, TR(MAP_HINT, "Up Dn zoom  2468 move  Back"));
+	ui_draw_bottom(&ui_st, picked_hint());
 	ui_draw_banner(&ui_st);
+	drawn_sig = sig;
+	drawn_valid = true;
+	drawn_strips = ui_strip_draws;
+	drawn_hints = ui_hint_draws;
 }
 
 static bool map_key(const input_event_t *ev)
