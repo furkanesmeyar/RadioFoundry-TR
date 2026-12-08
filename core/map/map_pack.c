@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The map pack's header, levels and tiles (map_pack.h, docs/spec/map.md 3)
 #include "map_pack.h"
 #include <string.h>

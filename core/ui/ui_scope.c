@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Tools > Scope (docs/spec/scope.md): the band scope. The radio core sweeps a span (core/radio/scope.c) while this
 // screen is open; each finished sweep is drawn as a spectrum (a bar a point) and a new row on top of a waterfall that
 // flows down. The waterfall's history is the frame buffer itself, scrolled a row a sweep (gfx_scroll_down), so it

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The band scope's sweep (scope.h). One writer (the radio task) and one reader (the UI task): the finished sweep is
 // published under a sequence counter, odd while it is written, so the reader copies it without a lock and tries again
 // when the counter moved.

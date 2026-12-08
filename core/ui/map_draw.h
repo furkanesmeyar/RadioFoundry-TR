@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Drawing a map pack (core/map/map_pack.h) in the colors of the OpenStreetMap standard style (docs/spec/map.md 4)
 #ifndef MAP_DRAW_H
 #define MAP_DRAW_H

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
+# Copyright (c) 2026 Furkan Esmeyar TA1XF
 """Load a map pack (tools/mapbuild.py) into the radio for Tools > Map, over the debug link's MAP command
 (docs/spec/map.md 6).
 

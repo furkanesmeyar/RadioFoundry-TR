@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
+# Copyright (c) 2026 Furkan Esmeyar TA1XF
 """The firmware's translations (docs/dev/translating.md): the strings the radio shows, marked in core/ with
 TR(KEY, "English"), TRN(KEY, "English") or TRX(KEY, "English") (never translated), and one gettext catalog per
 language in core/ui/lang/<code>.po, an entry per key (its msgctxt).
@@ -563,10 +564,19 @@ HEADER_ORDER = ["Project-Id-Version", "Language", "X-Language-Name", LATIN_NAME_
 def write_po(path, headers, entries, refs):
     """entries: [(key, msgid, msgstr, fuzzy)] in source order; refs: {key: [files]}"""
     code = headers.get("Language", "")
+    # Copyright lines a fork or a translator added under ours (FORKING.md) stay where they are
+    extra = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if not line.startswith("#"):
+                    break
+                if line.startswith("# Copyright") and "The RadioFoundry Authors" not in line:
+                    extra.append(line.rstrip("\n"))
     # REUSE-IgnoreStart: the catalog's header, not this file's
     out = ["# SPDX-License-Identifier: MIT",
     # REUSE-IgnoreEnd
-           "# Copyright (c) 2026 The RadioFoundry Authors",
+           "# Copyright (c) 2026 The RadioFoundry Authors"] + extra + [
            "#",
            "# The radio's strings in %s (%s; docs/dev/translating.md). Kept in step with the source by"
            % (headers.get("X-Language-Name", code), code),

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The MAP command (docs/spec/map.md 6): Tools > Map's pack written into the map area of the data flash. BEGIN takes the
 // pack's size and CRC and erases the header sector, so a pack cut halfway is no pack; DATA writes in order, erasing each
 // sector as the data reaches it; COMMIT checks the CRC of what the flash holds and writes the header last. tools/rfmap.py

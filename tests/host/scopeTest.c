@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The band scope's sweep (core/radio/scope.c, docs/spec/scope.md): the frequencies it names, a finished sweep
 // published whole with its count, the clamps, and a stop.
 #include <stdio.h>

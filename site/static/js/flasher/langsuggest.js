@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The firmware's language packs: one switch per language, LANG_<CODE> (CONFIG_LANG_ES, the code upper-cased). When
 // the browser asks for a language the radio has a pack for and the build leaves it out, the build step offers to turn
 // it on. Each pack also has LANG_DEFAULT_<CODE>, the language the radio starts in: the build step sets it from its

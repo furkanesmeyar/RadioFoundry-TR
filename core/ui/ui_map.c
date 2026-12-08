@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Tools > Map (docs/spec/map.md 5): the map pack in the data flash, around our position. Up / Down (the knob) zoom, 2 4 6 8
 // move a third of the screen, 5 comes back to our position, 0 to where the pack opens. A scale bar, our position as a
 // blue dot, and the pack's attribution. Without a pack it says how to load one. The APRS stations heard with a

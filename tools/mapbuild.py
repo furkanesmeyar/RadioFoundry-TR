@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
+# Copyright (c) 2026 Furkan Esmeyar TA1XF
 """Build a map pack for Tools > Map (docs/spec/map.md) from OpenStreetMap or Natural Earth data.
 
     tools/mapbuild.py RECIPE.json OUT.rfmap      build the pack a recipe describes

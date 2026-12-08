@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The band scope (docs/spec/scope.md): the receiver steps across a span of frequencies, one point every
 // SCOPE_STEP_MS, and reads the signal level at each. A finished sweep is published for Tools > Scope, which draws it as
 // a spectrum and a waterfall. This file is the sweep alone, no RTOS and no board: radio_sm.c owns the receiver while

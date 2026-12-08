@@ -1,4 +1,69 @@
-# RadioFoundry
+<!-- Copyright (c) 2026 Furkan Esmeyar TA1XF (the RadioFoundry-TR section) -->
+
+# RadioFoundry-TR
+
+**English** · [Türkçe](README.tr.md)
+
+**RadioFoundry-TR is based on [RadioFoundry](https://github.com/RadioFoundry/RadioFoundry).** It adds a Turkish UI,
+an OpenStreetMap-style map with APRS stations on it, a band scope (spectrum and waterfall) and menu icons. Developed
+and tested on the Baofeng DM-1701. Maintainer: **Furkan Esmeyar TA1XF**. This is not an official RadioFoundry
+release: report problems in this repository's **Issues**. The features are also offered to RadioFoundry upstream.
+
+| Map on the radio | Band scope on the radio |
+|---|---|
+| ![Map](docs/fork/radio-map.png) | ![Scope](docs/fork/radio-scope.png) |
+
+| Feature | What it does | Spec |
+|---|---|---|
+| **Turkish UI** | All 1,173 strings; Ğ ğ İ ı Ş ş drawn in every font size from the fonts' own glyphs (ISO 8859-9) | [translating.md](docs/dev/translating.md) |
+| **Map** (Tools > Map) | Your region's map from a loadable pack: roads, streets, water, parks, coasts, borders, place names in OSM colors; zoom, pan, scale bar | [map.md](docs/spec/map.md) |
+| **Set position on the map** | **Long-press 5**: the map's center becomes the fixed position (handy without GPS) | [map.md](docs/spec/map.md) |
+| **APRS on the map** | Heard stations as icons by symbol (car, truck, house, digipeater, iGate, weather...); `#` steps through them, OK opens one | [map.md](docs/spec/map.md) |
+| **Band scope** (Tools > Scope) | 100 kHz–10 MHz spectrum and a flowing waterfall; 5 centers the strongest signal, OK listens to it. Runs only while open | [scope.md](docs/spec/scope.md) |
+| **Menu icons** | 8x8 icons in the main menu, Tools and Settings | [ui.md](docs/spec/ui.md) |
+| **P25/NXDN in dual watch** | The caller and talkgroup on each panel | [radio-features.md](docs/spec/radio-features.md) |
+
+Each feature is a build switch (`CONFIG_LANG_TR`, `CONFIG_MAP`, `CONFIG_SCOPE`); the DM-1701 build has all of them on
+and starts in Turkish.
+
+**Install:** take `rfoundry_dm1701.bin` from **Releases** (or `make BOARD=dm1701`) and flash it with
+`rfoundry flash rfoundry_dm1701.bin --board dm1701 --stock "DM-1701(CSV)-V02.06.bin"`
+([installing](docs/user/02-installing.md)). **Don't press "Update Firmware"** in the RadioFoundry web installer or
+Codeplug Editor: it installs official RadioFoundry over this build (your codeplug stays). Editing channels with the
+Codeplug Editor is fine.
+
+### Add your region's map
+
+1. Download your area's OpenStreetMap data with the Overpass query in [README.tr.md](README.tr.md#1-bölgenizin-openstreetmap-verisini-indirin)
+   (roads, water, coastline, parks, woods, place names; `out geom;` JSON).
+2. Write a recipe (`bbox` is west, south, east, north):
+   ```json
+   { "name": "My area", "bbox": [26.30, 40.55, 27.05, 41.05], "center": [26.633, 40.856], "zoom": 12,
+     "attribution": "osm",
+     "levels": [
+       { "zoom": 10, "tolerance": 1.0, "layers": [ { "src": "osm/area.json", "kind": "osm_land" },
+         { "src": "osm/area.json", "kind": "osm", "highways": ["motorway", "trunk", "primary", "secondary", "tertiary"] } ] },
+       { "zoom": 13, "tolerance": 0.8, "layers": [ { "src": "osm/area.json", "kind": "osm_land" },
+         { "src": "osm/area.json", "kind": "osm" } ] } ] }
+   ```
+   Natural Earth layers add a country-wide view at zoom 4–8 (see the top of `tools/mapbuild.py` and [map.md](docs/spec/map.md)).
+3. `python3 tools/mapbuild.py area.json area.rfmap`, then `python3 tools/mapbuild.py --info area.rfmap`: it must be
+   under **768 KB** (a 60x55 km area with streets is about 380 KB).
+4. With the radio on and on USB: `python3 tools/rfmap.py load area.rfmap --port /dev/cu.usbmodemXXXX`.
+5. Tools > Map: Up/Down zoom, 2/4/6/8 pan, 5 back to your position, long 5 sets it, 0 the whole map.
+
+Map data © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/): credit it and share
+packs under the ODbL. No map pack is stored in this repository.
+
+**License:** MIT like RadioFoundry ([LICENSE](LICENSE), [FORKING.md](FORKING.md)); RadioFoundry's notices are kept and
+the changes are © 2026 Furkan Esmeyar TA1XF under the same license. The Turkish glyphs derive from Spleen (BSD-2-Clause)
+and JetBrains Mono (OFL-1.1). No DMR voice codec is included: it comes from your radio's stock firmware.
+
+The upstream RadioFoundry README follows.
+
+---
+
+## RadioFoundry (upstream)
 
 **English** · [简体中文](README.zh.md)
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Tools > Map's drawing (map_draw.h, docs/spec/map.md 4): the tiles around the view, group by group across them, so a
 // road is never under a park of the next tile. Colors and widths follow the OpenStreetMap standard style, cut down to
 // the dozen colors a 16-color panel has room for beside the UI's. Areas are filled scanline by scanline (even-odd, so

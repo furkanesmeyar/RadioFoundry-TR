@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Tools > Map's pack (docs/spec/map.md): the debug link's MAP command writing a pack built by tools/mapbuild.py from
 // tests/data/map into a simulated NOR's map area (in order, the header last, a cut transfer or a bad CRC leaving no
 // pack), then map_open, the levels, the tiles and their features as core/map reads them, and the projection.

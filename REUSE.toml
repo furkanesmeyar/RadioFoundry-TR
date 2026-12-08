@@ -35,3 +35,9 @@ SPDX-License-Identifier = "MIT"
 path = ["site/static/vendor/tom-select/tom-select.complete.min.js", "site/static/vendor/tom-select/tom-select.default.css"]
 SPDX-FileCopyrightText = "2013-2026 Tom Select contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+# The map test pack's sources (tools/mapbuild.py, tests/host/mapTest.c): data with no room for a comment
+[[annotations]]
+path = ["tests/data/map/**"]
+SPDX-FileCopyrightText = ["2026 The RadioFoundry Authors", "2026 Furkan Esmeyar TA1XF"]
+SPDX-License-Identifier = "MIT"

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Fixed-cell fonts: ASCII 0x20..0x7E plus a few extra glyphs reached through the byte codes below, and in a build
 // with a translation (CONFIG_LANG_ANY) the Latin-1 letters 0xA0..0xFF, one byte each as in ISO 8859-1 (a font
 // without them, or a build without, shows the letter without its accent). Glyphs are 1 bit a

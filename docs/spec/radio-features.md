@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Furkan Esmeyar TA1XF (changes) -->
 
 # Everyday radio features
 

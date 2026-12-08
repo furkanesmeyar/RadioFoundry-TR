@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
+# Copyright (c) 2026 Furkan Esmeyar TA1XF
 #
 # The radio's strings in 中文 (zh; docs/dev/translating.md). Kept in step with the source by
 # tools/i18n.py --sync: translate the empty msgstr lines; an empty one shows the English.
@@ -3263,6 +3264,11 @@ msgstr "检查中"
 msgctxt "ABOUT_BODY_FIRMWARE"
 msgid "Firmware: "
 msgstr "固件： "
+
+#: core/ui/ui_menus.c
+msgctxt "ABOUT_BODY_BASED_ON"
+msgid "Based on RadioFoundry"
+msgstr "基于 RadioFoundry"
 
 #: core/ui/ui_menus.c
 msgctxt "ABOUT_BODY_RELEASE"

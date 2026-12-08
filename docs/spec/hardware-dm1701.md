@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Furkan Esmeyar TA1XF (changes) -->
 
 # Baofeng DM-1701 hardware (and its STM32 siblings)
 

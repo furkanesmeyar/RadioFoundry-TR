@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The map pack (docs/spec/map.md): a region's map, tiled by zoom level, built on a PC by tools/mapbuild.py and kept
 // in the board's map area of the data flash. This file reads its header and finds its tiles; core/ui/map_draw.c draws
 // them. No RTOS, no flash access of its own: every read goes through the caller's map_read_fn, so the host tests run

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Data flash (external SPI NOR on most radios)
 #ifndef HAL_FLASH_H
 #define HAL_FLASH_H

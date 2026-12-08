@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The translation lookup (core/ui/i18n.c) on the tables tools/i18n.py builds from the marks in core/ and
 // core/ui/lang/*.po (a key to its translation, else its English; tr_en), the language list and its stored values, and
 // the fonts' Latin-1 glyphs with their plain-letter fallback (fonts.c). Built three times: with Spanish, without

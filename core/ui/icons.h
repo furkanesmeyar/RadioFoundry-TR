@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Menu icons (docs/spec/ui.md, list rows): 8 x 8 one-bit pictures beside the labels of the top menus (the hub, Tools,
 // Settings), drawn in the row's text color so they follow the theme and the focus. Doubled on panels whose list font
 // is 16 px or taller, left out where the rows are too short for them (under 10 px: the 128 x 64 class)

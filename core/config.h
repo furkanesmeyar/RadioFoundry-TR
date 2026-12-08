@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Feature switches (config/features.mk sets them for firmware builds; everything defaults on here, e.g. for host
 // tests). Always defined to 0 or 1: test with #if CONFIG_X, never #ifdef. See docs/build-config.md.
 #ifndef RFOUNDRY_CONFIG_H
@@ -186,6 +187,11 @@
 #endif
 #ifndef CONFIG_FONT_BIG
 #define CONFIG_FONT_BIG			CONFIG_FONT_AA
+#endif
+// The firmware's name on the About page (FORKING.md: a fork names itself, "based on RadioFoundry"). The host link's
+// "RadioFoundry" prefix that tools find the radio by is not this: it stays
+#ifndef RFOUNDRY_FIRMWARE_NAME
+#define RFOUNDRY_FIRMWARE_NAME		"RadioFoundry-TR"
 #endif
 // Tools > Scope (docs/spec/scope.md): the band scope, core/radio/scope.c and core/ui/ui_scope.c
 #ifndef CONFIG_SCOPE
