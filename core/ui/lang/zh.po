@@ -1585,6 +1585,11 @@ msgid "Up Dn zoom  2468 move  Back"
 msgstr "上下 大小  2468 移动  返回"
 
 #: core/ui/ui_map.c
+msgctxt "MAP_TOAST_POSITION_SET"
+msgid "Fixed position set here"
+msgstr "已设置位置"
+
+#: core/ui/ui_map.c
 msgctxt "MAP_TOAST_STATIONS_HIDDEN"
 msgid "APRS stations hidden"
 msgstr "APRS 已关"

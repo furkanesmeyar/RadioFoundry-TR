@@ -40,6 +40,8 @@ typedef struct {
 } label_t;
 static label_t labels[MAX_LABELS];
 static uint8_t label_n;
+static int16_t box[MAX_LABELS][4];	// the names drawn: x0, y0, x1, y1 (map_label_hit)
+static int boxes;
 
 // The clip rectangle and the tile being drawn: tile units to pixels
 static int cx0, cy0, cx1, cy1;
@@ -330,10 +332,17 @@ void map_text_halo(const font_t *f, int x, int y, const char *s, color_t fg, col
 	gfx_text(f, x, y, s, fg);
 }
 
+bool map_label_hit(int x0, int y0, int x1, int y1)
+{
+	for (int b = 0; b < boxes; b++)
+		if (!(x1 < box[b][0] || x0 > box[b][2] || y1 < box[b][1] || y0 > box[b][3]))
+			return true;
+	return false;
+}
+
 static void draw_labels(void)
 {
-	int16_t box[MAX_LABELS][4];
-	int boxes = 0;
+	boxes = 0;
 	for (int i = 1; i < label_n; i++) {		// best rank first
 		label_t v = labels[i];
 		int j = i - 1;
@@ -434,6 +443,7 @@ bool map_draw(const map_pack_t *p, map_read_fn read, const map_view_t *v)
 	if (l >= 0) {
 		unit_shift = 32 - p->level[l].zoom - MAP_EXTENT_SHIFT;
 		label_n = 0;
+		boxes = 0;
 		any = draw_group(p, read, l, v, MAP_G_AREAS, false);
 		draw_group(p, read, l, v, MAP_G_LINES, false);
 		draw_group(p, read, l, v, MAP_G_ROADS, true);

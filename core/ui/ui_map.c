@@ -93,47 +93,69 @@ static void map_enter(void)
 }
 
 #if CONFIG_APRS_RX
-// The marker's shape from the APRS symbol (APRS 1.0.1 appendix 2): a vehicle a triangle, a house a square, a digipeater,
-// iGate or repeater a diamond, anything else a dot
-enum { MK_DOT, MK_VEHICLE, MK_HOUSE, MK_RELAY };
+// The station's icon from its APRS symbol (APRS 1.0.1 appendix 2; the code, either table): 9 x 9 pictures in the
+// style of the menu icons, a row a word, bit 8 the left pixel
+enum { MK_DOT, MK_CAR, MK_TRUCK, MK_BIKE, MK_PERSON, MK_HOUSE, MK_TOWER, MK_IGATE, MK_WEATHER, MK_BOAT, MK_PLANE, MK_BALLOON, MK_COUNT };
+
+static const uint16_t marks[MK_COUNT][9] = {
+	[MK_DOT] = { 0x000, 0x038, 0x07C, 0x0FE, 0x0FE, 0x0FE, 0x07C, 0x038, 0x000 },
+	[MK_CAR] = { 0x000, 0x078, 0x094, 0x1FF, 0x1FF, 0x1FF, 0x0C6, 0x0C6, 0x000 },
+	[MK_TRUCK] = { 0x000, 0x1F8, 0x1FA, 0x1F9, 0x1FF, 0x1FF, 0x0CC, 0x0CC, 0x000 },
+	[MK_BIKE] = { 0x000, 0x004, 0x00C, 0x078, 0x0D6, 0x129, 0x129, 0x0C6, 0x000 },
+	[MK_PERSON] = { 0x038, 0x038, 0x010, 0x0FE, 0x010, 0x010, 0x028, 0x044, 0x082 },
+	[MK_HOUSE] = { 0x010, 0x038, 0x07C, 0x0FE, 0x1FF, 0x0C6, 0x0D6, 0x0D6, 0x0FE },
+	[MK_TOWER] = { 0x111, 0x0BA, 0x129, 0x028, 0x07C, 0x044, 0x0BA, 0x082, 0x1FF },
+	[MK_IGATE] = { 0x010, 0x038, 0x06C, 0x0D6, 0x193, 0x0D6, 0x06C, 0x038, 0x010 },
+	[MK_WEATHER] = { 0x000, 0x038, 0x07C, 0x0FE, 0x1FF, 0x1FF, 0x0FE, 0x054, 0x0A8 },
+	[MK_BOAT] = { 0x010, 0x018, 0x01C, 0x01E, 0x010, 0x1FF, 0x0FE, 0x07C, 0x000 },
+	[MK_PLANE] = { 0x010, 0x010, 0x038, 0x0FE, 0x1FF, 0x010, 0x010, 0x038, 0x07C },
+	[MK_BALLOON] = { 0x07C, 0x0FE, 0x0FE, 0x0FE, 0x07C, 0x038, 0x010, 0x028, 0x038 },
+};
 
 static uint8_t marker_kind(const aprs_station_t *s)
 {
-	if (s->sym_code == '#' || s->sym_code == '&' || s->sym_code == 'r')
-		return MK_RELAY;
-	if (s->sym_table == '/' && s->sym_code == '-')
-		return MK_HOUSE;
-	if (s->sym_table == '/' && strchr("><abfjkOPRsuUvY", s->sym_code) != NULL && s->sym_code != '\0')
-		return MK_VEHICLE;
+	static const struct { const char *codes; uint8_t mk; } by_code[] = {
+		{ ">ajP", MK_CAR },		// car, ambulance, jeep, police
+		{ "kuvfRU", MK_TRUCK },		// truck, 18-wheeler, van, fire truck, RV, bus
+		{ "<b", MK_BIKE },		// motorcycle, bicycle
+		{ "[", MK_PERSON },		// a person on foot
+		{ "-y,", MK_HOUSE },		// house, yagi at a house, Scouts
+		{ "#r", MK_TOWER },		// digipeater, repeater
+		{ "&I", MK_IGATE },		// gateway (iGate), TCP/IP
+		{ "_W", MK_WEATHER },		// weather station, National Weather Service
+		{ "YsC", MK_BOAT },		// yacht, ship, canoe
+		{ "^'X", MK_PLANE },		// aircraft, small aircraft, helicopter
+		{ "O", MK_BALLOON },
+	};
+	if (s->sym_code == '\0')
+		return MK_DOT;
+	for (unsigned i = 0; i < sizeof by_code / sizeof by_code[0]; i++)
+		if (strchr(by_code[i].codes, s->sym_code) != NULL)
+			return by_code[i].mk;
 	return MK_DOT;
 }
 
-// A 7 x 7 marker centered on x, y in a white outline, so it shows on every map color
+// An icon centered on x, y in a white outline (every pixel next to it), so it shows on every map color
 static void draw_marker(int x, int y, uint8_t kind, color_t c)
 {
-	static const uint8_t shapes[4][7] = {
-		{ 0x1C, 0x3E, 0x7F, 0x7F, 0x7F, 0x3E, 0x1C },	// dot
-		{ 0x08, 0x1C, 0x1C, 0x3E, 0x3E, 0x7F, 0x7F },	// vehicle: a triangle
-		{ 0x08, 0x1C, 0x3E, 0x7F, 0x3E, 0x3E, 0x3E },	// house: a roof on a square
-		{ 0x08, 0x1C, 0x3E, 0x7F, 0x3E, 0x1C, 0x08 },	// relay: a diamond
-	};
-	const uint8_t *m = shapes[kind];
-	for (int r = -1; r <= 7; r++) {			// the outline: every pixel next to the shape
-		for (int b = -1; b <= 7; b++) {
+	const uint16_t *m = marks[kind];
+	int x0 = x - 4, y0 = y - 4;
+	for (int r = -1; r <= 9; r++) {
+		for (int b = -1; b <= 9; b++) {
 			bool on = false;
 			for (int dr = -1; dr <= 1 && !on; dr++)
 				for (int db = -1; db <= 1 && !on; db++) {
 					int rr = r + dr, bb = b + db;
-					on = rr >= 0 && rr < 7 && bb >= 0 && bb < 7 && (m[rr] >> (6 - bb)) & 1u;
+					on = rr >= 0 && rr < 9 && bb >= 0 && bb < 9 && (m[rr] >> (8 - bb)) & 1u;
 				}
 			if (on)
-				gfx_pixel(x - 3 + b, y - 3 + r, MAP_C_HALO);
+				gfx_pixel(x0 + b, y0 + r, MAP_C_HALO);
 		}
 	}
-	for (int r = 0; r < 7; r++)
-		for (int b = 0; b < 7; b++)
-			if ((m[r] >> (6 - b)) & 1u)
-				gfx_pixel(x - 3 + b, y - 3 + r, c);
+	for (int r = 0; r < 9; r++)
+		for (int b = 0; b < 9; b++)
+			if ((m[r] >> (8 - b)) & 1u)
+				gfx_pixel(x0 + b, y0 + r, c);
 }
 
 // The stations with a position in view, their calls beside them where there is room; the picked one ringed
@@ -158,16 +180,16 @@ static void draw_stations(void)
 				continue;
 			bool old = ui_st.now_ms - s.pos_ms > STATION_OLD_MS;
 			if (sel) {
-				gfx_rect(x - 6, y - 6, 13, 13, MAP_C_TEXT);
-				gfx_rect(x - 5, y - 5, 11, 11, MAP_C_HALO);
+				gfx_rect(x - 7, y - 7, 15, 15, MAP_C_TEXT);
+				gfx_rect(x - 6, y - 6, 13, 13, MAP_C_HALO);
 			}
 			draw_marker(x, y, marker_kind(&s), old ? C_STATION_OLD : C_STATION);
-			int w = gfx_text_width(f, s.call), lx = x + 6, ly = y - f->h / 2;
+			int w = gfx_text_width(f, s.call), lx = x + 7, ly = y - f->h / 2;
 			if (lx + w > view.x + view.w)
-				lx = x - 6 - w;
+				lx = x - 7 - w;
 			bool clear = sel;
 			if (!clear) {
-				clear = nb < 12;
+				clear = nb < 12 && !map_label_hit(lx, ly, lx + w, ly + f->h);
 				for (int b = 0; b < nb && clear; b++)
 					clear = lx + w < boxes[b][0] || lx > boxes[b][2] || ly + f->h < boxes[b][1] ||
 						ly > boxes[b][3];
@@ -342,6 +364,16 @@ static void map_draw_screen(void)
 		map_bottom = draw_picked();
 	}
 #endif
+	// The middle: a small cross, what a long 5 makes our position (not over our dot when we are there)
+	int mx = view.x + view.w / 2, my = view.y + view.h / 2;
+	bool me_here = have_me && map_to_screen(&view, me_x, me_y, &sx, &sy) && sx >= mx - 2 && sx <= mx + 2 &&
+		sy >= my - 2 && sy <= my + 2;
+	if (!me_here) {
+		gfx_fill(mx - 4, my - 1, 9, 3, MAP_C_HALO);
+		gfx_fill(mx - 1, my - 4, 3, 9, MAP_C_HALO);
+		gfx_fill(mx - 3, my, 7, 1, MAP_C_TEXT);
+		gfx_fill(mx, my - 3, 1, 7, MAP_C_TEXT);
+	}
 	draw_scale(view.x + 3, map_bottom - 2, view.w / 3);
 	if (pack.flags & MAP_FLAG_OSM) {
 		const font_t *f = ui_layout.tiny;
@@ -365,6 +397,20 @@ static bool map_key(const input_event_t *ev)
 {
 	if (!have_pack)
 		return false;
+#if CONFIG_POSITION
+	// A long 5: the middle of the screen becomes the fixed position (Settings > Location), the radio without a GPS
+	// sets where it is by looking at the map; APRS and DMR send it from then on
+	if (ev->gesture == GESTURE_LONG && ev->action == ACT_DIGIT_5) {
+		int32_t lon, lat;
+		map_lonlat(view.cx, view.cy, &lon, &lat);
+		ui_svc_setting_set(UI_SET_POS_FIXED_LAT, lat);
+		ui_svc_setting_set(UI_SET_POS_FIXED_LON, lon);
+		have_me = my_position(&me_x, &me_y);
+		ui_toast(TR(MAP_TOAST_POSITION_SET, "Fixed position set here"));
+		ui_dirty();
+		return true;
+	}
+#endif
 #if CONFIG_APRS_RX
 	if (ev->gesture == GESTURE_PRESS && ev->action == ACT_CONTEXT)
 		return pick_next();

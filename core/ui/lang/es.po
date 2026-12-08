@@ -1583,6 +1583,11 @@ msgid "Up Dn zoom  2468 move  Back"
 msgstr "Arr/Ab zoom  2468 mover  Atrás"
 
 #: core/ui/ui_map.c
+msgctxt "MAP_TOAST_POSITION_SET"
+msgid "Fixed position set here"
+msgstr "Posición fija puesta aquí"
+
+#: core/ui/ui_map.c
 msgctxt "MAP_TOAST_STATIONS_HIDDEN"
 msgid "APRS stations hidden"
 msgstr "Estaciones APRS ocultas"

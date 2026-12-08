@@ -1142,6 +1142,9 @@ static const flow_t flows[] = {
 	  "ok 6 up ok", "7", "screen=map hides=TA2ABC-9 toast=APRS_stations_hidden", 1, false },
 	{ "M map without stations", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprs:evict ok 6 up ok", "ctx",
 	  "toast=No_APRS_stations_with_a_position", 1, false },
+	// A long 5 makes the middle of the screen the fixed position (map_lonlat back from map_world: within 2e-6 degree)
+	{ "M map long 5 sets the fixed position", "mappack:out/map_test.rfmap gpsat:39.93,32.85 ok 6 up ok", "long:5",
+	  "screen=map pos_lat=399299984 pos_lon=328499999 toast=Fixed_position_set_here", 1, false },
 	{ "M map without a pack says how to load one", "mappack:", "ok 6 up ok", "screen=map shows=No_map_loaded", 4,
 	  false },
 	{ "A KISS on USB", "ok 6 8", "up up up up ok", "aprs_kiss=1", 5, false },

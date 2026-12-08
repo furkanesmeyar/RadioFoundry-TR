@@ -28,6 +28,8 @@ typedef struct {
 bool map_draw(const map_pack_t *p, map_read_fn read, const map_view_t *v);
 // Where a world point is on the screen; false when outside the rectangle
 bool map_to_screen(const map_view_t *v, uint32_t wx, uint32_t wy, int *sx, int *sy);
+// Whether a rectangle touches a name the last map_draw wrote (the screen's own labels keep off them)
+bool map_label_hit(int x0, int y0, int x1, int y1);
 // Text with a one-pixel halo, as the map's names are drawn (for the screen's own marks)
 void map_text_halo(const font_t *f, int x, int y, const char *s, color_t fg, color_t halo);
 

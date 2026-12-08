@@ -98,13 +98,34 @@ Settings > Location) at zoom 12, else where the pack opens.
 | 2 4 6 8, Left, Right | Move a third of the screen |
 | 5 | Back to our position ("No position" toast without one) |
 | 0 | Where the pack opens |
+| Long 5 | The middle of the screen becomes the fixed position (Settings > Location; `CONFIG_POSITION`): a radio without a GPS sets where it is from the map, and APRS and DMR send it from then on. A toast says so |
 | Back | Leaves |
+
+A small cross marks the middle of the screen (what a long 5 saves), left out while our dot is there.
+`map_lonlat` turns the middle back into degrees by bisection on `map_world`, so the two agree to 1e-7 degree.
 
 ### 5.1 The APRS layer
 
-With `CONFIG_APRS_RX`, the stations heard with a position are drawn over the map: a 7 x 7 marker in a white outline,
-its shape from the APRS symbol (a vehicle a triangle, `/-` a house, `#` `&` `r` a diamond, anything else a dot), red,
-gray when its position is older than 30 minutes, the call beside it where there is room (calls never overlap).
+With `CONFIG_APRS_RX`, the stations heard with a position are drawn over the map, each as a 9 x 9 icon in a white
+outline, from its symbol's code (either table):
+
+| Icon | Codes |
+|---|---|
+| Car | `>` `a` `j` `P` |
+| Truck | `k` `u` `v` `f` `R` `U` |
+| Motorcycle, bicycle | `<` `b` |
+| Person | `[` |
+| House | `-` `y` `,` |
+| Tower (digipeater, repeater) | `#` `r` |
+| iGate (a diamond) | `&` `I` |
+| Weather | `_` `W` |
+| Boat | `Y` `s` `C` |
+| Aircraft | `^` `'` `X` |
+| Balloon | `O` |
+| A dot | anything else |
+
+Red, gray when its position is older than 30 minutes, the call beside it where there is room: calls never overlap
+each other or the map's names (`map_label_hit`); a call left out shows in the strip when the station is picked.
 
 | Key | Does |
 |---|---|

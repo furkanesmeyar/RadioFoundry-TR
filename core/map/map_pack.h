@@ -58,6 +58,8 @@ bool map_open(map_pack_t *p, map_read_fn read, uint32_t area_size);
 
 // World coordinates: Web Mercator, the whole world 2^32 units wide and tall, x east and y south from 180 W, 85.05 N
 void map_world(int32_t lon_e7, int32_t lat_e7, uint32_t *x, uint32_t *y);
+// The other way: a world point in degrees x 1e7 (latitude by bisection on map_world, so the two agree to a unit)
+void map_lonlat(uint32_t x, uint32_t y, int32_t *lon_e7, int32_t *lat_e7);
 // Metres a world unit spans at y (the scale bar)
 float map_metres_per_unit(uint32_t y);
 

@@ -536,7 +536,7 @@ static struct {
 		int32_t lat, lon;
 		char table, code;
 		uint32_t ago_ms;
-	} extras[8];
+	} extras[12];
 } aprs_sim;
 static void aprs_sim_reset(void)
 {
@@ -3927,7 +3927,7 @@ static bool run_token(char *t, char *err, size_t len)
 		return true;
 	}
 #endif
-	if (strcmp(t, "aprsat") == 0 && arg != NULL && aprs_sim.extra < 8) {
+	if (strcmp(t, "aprsat") == 0 && arg != NULL && aprs_sim.extra < 12) {
 		__typeof__(aprs_sim.extras[0]) *e = &aprs_sim.extras[aprs_sim.extra];
 		double la = 0, lo = 0;
 		char sym[3] = "/.";

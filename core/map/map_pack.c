@@ -95,6 +95,24 @@ void map_world(int32_t lon_e7, int32_t lat_e7, uint32_t *x, uint32_t *y)
 	*y = fy >= 1.0f ? 0xFFFFFFFFu : (uint32_t)(fy * 4294967296.0f);
 }
 
+void map_lonlat(uint32_t x, uint32_t y, int32_t *lon_e7, int32_t *lat_e7)
+{
+	// x * 3.6e9 / 2^32, a multiply and a shift
+	*lon_e7 = (int32_t)(((uint64_t)x * 3600000000u) >> 32) - 1800000000;
+	// y falls as the latitude rises: halve the range until it is one 1e-7 degree wide
+	int32_t lo = -850511000, hi = 850511000;
+	while (hi - lo > 1) {
+		int32_t mid = lo + (hi - lo) / 2;
+		uint32_t mx, my;
+		map_world(0, mid, &mx, &my);
+		if (my > y)
+			lo = mid;
+		else
+			hi = mid;
+	}
+	*lat_e7 = lo;
+}
+
 // e^x for |x| <= pi: a short series on x / 1024, squared ten times; a scale bar needs a few digits
 static float exp_small(float x)
 {
