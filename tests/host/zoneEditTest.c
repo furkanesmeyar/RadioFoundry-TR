@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Zone editing (core/codeplug/zone_edit.c) on the real codeplug over a simulated NOR flash: the zone_t helpers, a
 // channel added, removed and moved, a new channel written and added in one step, zones created, copied, renamed and
 // deleted, the virtual "All channels" zone kept when the first zone is made, where an added zone lands, the limits.
@@ -221,6 +222,17 @@ static void test_codeplug(void)
 	CHECK(codeplug_zone_count() == 4 && holds(1, (const uint16_t[]){ 21, 7, 20, 2, 3 }, 5));
 	CHECK(named(3, "Empty") && holds(3, (const uint16_t[]){ 6 }, 1));
 	CHECK(codeplug_zone_capacity() == CODEPLUG_ZONE_MAX);
+
+	// A channel deleted: out of every zone that held it (New and Empty hold 6), then gone from the codeplug
+	channel_t gone;
+	memset(&op, 0, sizeof op);
+	op.kind = ZONE_OP_DELETE_CHANNEL;
+	op.channel = 6;
+	CHECK(zone_edit_apply(&op, NULL) == ZONE_EDIT_OK && !codeplug_channel(6, &gone));
+	CHECK(codeplug_zone(0, &z) && z.count == 0 && codeplug_zone(3, &z) && z.count == 0);
+	CHECK(codeplug_zone_count() == 4 && holds(1, (const uint16_t[]){ 21, 7, 20, 2, 3 }, 5));	// the rest untouched
+	CHECK(zone_edit_delete_channel(6) == ZONE_EDIT_NO_CHANNEL);
+	CHECK(codeplug_free_channel() == 6);
 	CHECK(sim_flash_violations() == 0);
 }
 
@@ -251,6 +263,17 @@ static void test_full(void)
 	CHECK(made == CODEPLUG_ZONES_MAX && codeplug_zone_count() == CODEPLUG_ZONES_MAX);
 	CHECK(zone_edit_create(&z, NULL) == ZONE_EDIT_ZONES_FULL);
 	CHECK(zone_edit_copy(0, NULL) == ZONE_EDIT_ZONES_FULL);
+	CHECK(sim_flash_violations() == 0);
+}
+
+// No zones stored: deleting a channel makes no zone, the virtual "All channels" just loses it
+static void test_delete_channel_virtual(void)
+{
+	fresh();
+	uint16_t before = codeplug_zone_count();
+	channel_t probe_ch;
+	CHECK(zone_edit_delete_channel(1) == ZONE_EDIT_OK && !codeplug_channel(1, &probe_ch));
+	CHECK(!codeplug_zones_stored() && codeplug_zone_count() == before);
 	CHECK(sim_flash_violations() == 0);
 }
 
@@ -549,6 +572,7 @@ int main(void)
 	test_codeplug();
 	test_full();
 	test_builtin();
+	test_delete_channel_virtual();
 	test_apply_follow();
 	test_log();
 	test_refusals();

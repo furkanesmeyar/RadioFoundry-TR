@@ -46,7 +46,10 @@ A firmware built with only one way to send APRS shows only the rows for it. With
 Frequency, Power, Path, Send via, Stations heard or SSID, and KISS on USB is called NMEA on USB (the computer can still give
 the radio its position).
 
-The symbol, comment and the DMR destination are set with the debug tool for now
+**Comment** (the last row) is the text your position reports carry, up to 23 characters: OK, type it as a name, OK.
+It lives in the codeplug's APRS record; a codeplug without one dims the row (add the record with the Codeplug Editor).
+
+The symbol and the DMR destination are set with the debug tool for now
 (`tools/rfoundry_debug.py aprs set ...`), later with qdmr.
 
 ## Station details

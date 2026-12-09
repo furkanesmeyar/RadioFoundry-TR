@@ -973,6 +973,11 @@ msgctxt "APRS_LABEL_MUTE"
 msgid "Mute APRS audio"
 msgstr "APRS sesini kıs"
 
+#: core/ui/ui_aprs.c core/ui/ui_menus.c
+msgctxt "APRS_LABEL_COMMENT"
+msgid "Comment"
+msgstr "Yorum"
+
 #: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_NMEA_ON_USB"
 msgid "NMEA on USB"
@@ -987,6 +992,16 @@ msgstr "Açık"
 msgctxt "APRS_VALUE_AS_CHANNEL"
 msgid "As channel"
 msgstr "Kanal gibi"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_COMMENT_SAVED"
+msgid "Comment saved"
+msgstr "Yorum kaydedildi"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_COMMENT_BUSY"
+msgid "Busy: try again"
+msgstr "Meşgul: tekrar deneyin"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_TOAST_SENDING_POSITION"
@@ -1017,6 +1032,11 @@ msgstr "Beacon kapalı"
 msgctxt "APRS_WHY_CANT_RECEIVE"
 msgid "This radio can't receive APRS"
 msgstr "Bu telsiz APRS alamaz"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_NO_RECORD"
+msgid "No APRS record: add one with the CPS"
+msgstr "APRS kaydı yok: CPS ile ekleyin"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_TITLE_HEARD"
@@ -1358,7 +1378,7 @@ msgctxt "DUAL_TITLE"
 msgid "Dual Watch"
 msgstr "Çift İzleme"
 
-#: core/ui/ui_dual.c core/ui/ui_menus.c
+#: core/ui/ui_dual.c
 msgctxt "HINT_1_5_PICK_BACK"
 msgid "1-5 pick  Back"
 msgstr "1-5 seç  Geri"
@@ -2749,6 +2769,11 @@ msgid "Remove from zone"
 msgstr "Bölgeden çıkar"
 
 #: core/ui/ui_menus.c
+msgctxt "CHAN_ROW_DELETE"
+msgid "Delete channel"
+msgstr "Kanalı sil"
+
+#: core/ui/ui_menus.c
 msgctxt "ZONE_TOAST_ALREADY_FIRST"
 msgid "Already first"
 msgstr "Zaten ilk"
@@ -2772,6 +2797,11 @@ msgstr "Bölge dolu"
 msgctxt "ZONE_TOAST_REMOVED_FROM"
 msgid "Removed from "
 msgstr "Çıkarıldı: "
+
+#: core/ui/ui_menus.c
+msgctxt "HINT_1_7_PICK_BACK"
+msgid "1-7 pick  Back"
+msgstr "1-7 seç  Geri"
 
 #: core/ui/ui_menus.c
 msgctxt "HINT_1_6_PICK_BACK"
@@ -2892,6 +2922,21 @@ msgstr "Bölgeyi Sil"
 msgctxt "HINT_OK_CHOOSE_BACK_CANCELS"
 msgid "OK choose  Back cancel"
 msgstr "OK seç  Geri iptal"
+
+#: core/ui/ui_menus.c
+msgctxt "CHAN_TOAST_DELETE_FAILED"
+msgid "Couldn't delete: try again"
+msgstr "Silinemedi: tekrar deneyin"
+
+#: core/ui/ui_menus.c
+msgctxt "CHAN_ASK_LEAVES_ZONES"
+msgid "? It leaves every zone."
+msgstr "? Tüm bölgelerden çıkar."
+
+#: core/ui/ui_menus.c
+msgctxt "CHAN_TITLE_DELETE"
+msgid "Delete Channel"
+msgstr "Kanalı Sil"
 
 #: core/ui/ui_menus.c
 msgctxt "CHAN_TITLE_TX_CONTACT"
@@ -3547,11 +3592,6 @@ msgstr "Kilitlendi: "
 msgctxt "ROAM_TOAST_ROAMING_AGAIN"
 msgid "Roaming again"
 msgstr "Yeniden dolaşılıyor"
-
-#: core/ui/ui_menus.c
-msgctxt "HINT_1_7_PICK_BACK"
-msgid "1-7 pick  Back"
-msgstr "1-7 seç  Geri"
 
 #: core/ui/ui_menus.c
 msgctxt "CRASH_VALUE_ASK"

@@ -27,6 +27,7 @@ deponun **Issues** bölümünü kullanın. Eklenen özellikler ana projeye de ka
 | **Haritada APRS** | Duyulan istasyonlar sembollerine göre ikonlarla (araba, kamyon, ev, röle kulesi, iGate, hava istasyonu...). `#` ile istasyonlar arasında gezinme, uzaklık ve yön, `OK` ile istasyon sayfası; istasyon sayfasında "Haritada göster" | [map.md](docs/spec/map.md) |
 | **Bant tarayıcı** (Araçlar > Tarayıcı) | 100 kHz–10 MHz genişlikte spektrum ve aşağı akan şelale; en güçlü sinyali ortalama ve `OK` ile dinleme. Yalnızca ekran açıkken çalışır | [scope.md](docs/spec/scope.md) |
 | **Saat** (Ayarlar > Konum > Saat) | Telsizin gerçek zaman saati UTC'yi tutar; DM-1701'de telsiz kapalıyken de çalışır. Bilgisayardan `tools/rfclock.py set` ile ya da elle ayarlanır; saat dilimi ve yerel saat. GPS'siz telsizde uydu geçişleri için gerekir (sabit konumun yeni **Yükseklik** satırını da doldurun) | [clock.md](docs/spec/clock.md) |
+| **Kanal silme, APRS yorumu** | Telsizden kanal silme (bölge listesinde kanalda `#` → 7) ve APRS yorumunu yazma (Ayarlar > APRS > Yorum) | [ui.md](docs/spec/ui.md), [aprs.md](docs/spec/aprs.md) |
 | **Menü ikonları** | Ana menü, Araçlar ve Ayarlar'da 8x8 ikonlar | [ui.md](docs/spec/ui.md) |
 | **Çift izlemede P25/NXDN** | Panellerde arayan ünite ve konuşma grubu | [radio-features.md](docs/spec/radio-features.md) |
 

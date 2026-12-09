@@ -50,6 +50,7 @@ typedef enum {
 	SCR_MAP,			// Tools > Map (CONFIG_MAP): the map pack around our position
 	SCR_SCOPE,			// Tools > Scope (CONFIG_SCOPE): the band scope's spectrum and waterfall
 	SCR_CLOCK,			// Settings > Location > Clock (CONFIG_CLOCK): date, time, time zone
+	SCR_CHDEL,			// a zone channel's Delete channel: the question (CONFIG_ZONE_EDIT)
 #if CONFIG_BACKLIGHT_TEST
 	SCR_BL_TEST,			// Settings > Advanced > Backlight tests
 #endif
@@ -79,6 +80,10 @@ typedef struct {
 	bool saved;		// in the contacts
 	char name[CODEPLUG_NAME_LEN + 1];
 } ui_target_t;
+
+// The text entry for Settings > APRS > Comment (CONFIG_CHANNEL_EDIT, CONFIG_APRS_AFSK): done runs on OK, target
+// holding the text
+void ui_menus_comment_text(char *target, uint8_t max, void (*done)(void));
 
 #if CONFIG_SATELLITE_TLE
 void ui_menus_satellite_text(char *target, uint8_t line, void (*done)(void));

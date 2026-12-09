@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // The codeplug as the core sees it: channels, zones, contacts and RX group lists, whatever format is stored
 // underneath. This is the editing model the UI and the CPS share (docs/spec/codeplug-native.md 2).
 // Today it is stored in the open-firmware layout (docs/spec/open-firmware-cps.md 7), read on demand and written through
@@ -192,6 +193,8 @@ bool codeplug_set_aprs_path(uint8_t n, const char *path1, const char *path2);
 bool codeplug_set_aprs_ssid(uint8_t n, uint8_t ssid);
 // Rewrite configuration n's frequency, the same way
 bool codeplug_set_aprs_freq(uint8_t n, uint32_t hz);
+// Rewrite configuration n's comment (up to CODEPLUG_APRS_COMMENT characters, "" for none), the same way
+bool codeplug_set_aprs_comment(uint8_t n, const char *text);
 #endif
 
 // Re-read everything after the image was written underneath (the CPS); bumps the serial

@@ -973,6 +973,11 @@ msgctxt "APRS_LABEL_MUTE"
 msgid "Mute APRS audio"
 msgstr "Couper son APRS"
 
+#: core/ui/ui_aprs.c core/ui/ui_menus.c
+msgctxt "APRS_LABEL_COMMENT"
+msgid "Comment"
+msgstr "Commentaire"
+
 #: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_NMEA_ON_USB"
 msgid "NMEA on USB"
@@ -987,6 +992,16 @@ msgstr "Activé"
 msgctxt "APRS_VALUE_AS_CHANNEL"
 msgid "As channel"
 msgstr "Selon canal"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_COMMENT_SAVED"
+msgid "Comment saved"
+msgstr "Commentaire enregistré"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_COMMENT_BUSY"
+msgid "Busy: try again"
+msgstr "Occupé : réessayez"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_TOAST_SENDING_POSITION"
@@ -1017,6 +1032,11 @@ msgstr "Balises désactivées"
 msgctxt "APRS_WHY_CANT_RECEIVE"
 msgid "This radio can't receive APRS"
 msgstr "Pas de RX APRS"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_NO_RECORD"
+msgid "No APRS record: add one with the CPS"
+msgstr "Pas de fiche APRS : ajoutez-la au CPS"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_TITLE_HEARD"
@@ -1358,7 +1378,7 @@ msgctxt "DUAL_TITLE"
 msgid "Dual Watch"
 msgstr "Double écoute"
 
-#: core/ui/ui_dual.c core/ui/ui_menus.c
+#: core/ui/ui_dual.c
 msgctxt "HINT_1_5_PICK_BACK"
 msgid "1-5 pick  Back"
 msgstr "1-5 choix  Retour"
@@ -2749,6 +2769,11 @@ msgid "Remove from zone"
 msgstr "Retirer de la zone"
 
 #: core/ui/ui_menus.c
+msgctxt "CHAN_ROW_DELETE"
+msgid "Delete channel"
+msgstr "Supprimer le canal"
+
+#: core/ui/ui_menus.c
 msgctxt "ZONE_TOAST_ALREADY_FIRST"
 msgid "Already first"
 msgstr "Déjà en premier"
@@ -2772,6 +2797,11 @@ msgstr "Zone pleine"
 msgctxt "ZONE_TOAST_REMOVED_FROM"
 msgid "Removed from "
 msgstr "Retiré de "
+
+#: core/ui/ui_menus.c
+msgctxt "HINT_1_7_PICK_BACK"
+msgid "1-7 pick  Back"
+msgstr "1-7 choix  Retour"
 
 #: core/ui/ui_menus.c
 msgctxt "HINT_1_6_PICK_BACK"
@@ -2892,6 +2922,21 @@ msgstr "Supprimer zone"
 msgctxt "HINT_OK_CHOOSE_BACK_CANCELS"
 msgid "OK choose  Back cancel"
 msgstr "OK choix  Ret annule"
+
+#: core/ui/ui_menus.c
+msgctxt "CHAN_TOAST_DELETE_FAILED"
+msgid "Couldn't delete: try again"
+msgstr "Non supprimé : réessayez"
+
+#: core/ui/ui_menus.c
+msgctxt "CHAN_ASK_LEAVES_ZONES"
+msgid "? It leaves every zone."
+msgstr "? Il quitte toutes les zones."
+
+#: core/ui/ui_menus.c
+msgctxt "CHAN_TITLE_DELETE"
+msgid "Delete Channel"
+msgstr "Supprimer canal"
 
 #: core/ui/ui_menus.c
 msgctxt "CHAN_TITLE_TX_CONTACT"
@@ -3547,11 +3592,6 @@ msgstr "Verrouillé sur "
 msgctxt "ROAM_TOAST_ROAMING_AGAIN"
 msgid "Roaming again"
 msgstr "Roaming à nouveau"
-
-#: core/ui/ui_menus.c
-msgctxt "HINT_1_7_PICK_BACK"
-msgid "1-7 pick  Back"
-msgstr "1-7 choix  Retour"
 
 #: core/ui/ui_menus.c
 msgctxt "CRASH_VALUE_ASK"

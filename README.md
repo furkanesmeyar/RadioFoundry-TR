@@ -26,6 +26,7 @@ release: report problems in this repository's **Issues**. The features are also 
 | **APRS on the map** | Heard stations as icons by symbol (car, truck, house, digipeater, iGate, weather...); `#` steps through them, OK opens one | [map.md](docs/spec/map.md) |
 | **Band scope** (Tools > Scope) | 100 kHz–10 MHz spectrum and a flowing waterfall; 5 centers the strongest signal, OK listens to it. Runs only while open | [scope.md](docs/spec/scope.md) |
 | **Clock** (Settings > Location > Clock) | UTC kept by the radio's real-time clock (kept while off on the DM-1701), set with `tools/rfclock.py set` or by hand; time zone and local time. Satellite passes work without GPS (also set the fixed position's new **Altitude**) | [clock.md](docs/spec/clock.md) |
+| **Delete channel, APRS comment** | Delete a channel from the radio (a zone's channel actions, 7) and type the APRS comment (Settings > APRS > Comment) | [ui.md](docs/spec/ui.md), [aprs.md](docs/spec/aprs.md) |
 | **Menu icons** | 8x8 icons in the main menu, Tools and Settings | [ui.md](docs/spec/ui.md) |
 | **P25/NXDN in dual watch** | The caller and talkgroup on each panel | [radio-features.md](docs/spec/radio-features.md) |
 

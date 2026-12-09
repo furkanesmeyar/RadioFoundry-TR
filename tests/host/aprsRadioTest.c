@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // APRS through the radio core (docs/spec/aprs.md 6, 7, 9): the engine (core/aprs/aprs.c) and radio_sm.c's APRS block
 // in an FM-only build, against a fake board with an AFSK transmitter whose tones are decoded back to AX.25 frames.
 // Defaults (nothing sent), the amateur and callsign rules, beacon triggers and the hard minimum, CSMA on a busy
@@ -353,6 +354,7 @@ bool codeplug_set_aprs_ssid(uint8_t n, uint8_t ssid)
 	cp_serial++;
 	return true;
 }
+bool codeplug_set_aprs_comment(uint8_t n, const char *text) { (void)n; (void)text; return false; }
 static unsigned cp_hz_writes;
 static void (*cp_hz_hook)(void);	// once, after a frequency write: what another task does meanwhile
 bool codeplug_set_aprs_freq(uint8_t n, uint32_t hz)

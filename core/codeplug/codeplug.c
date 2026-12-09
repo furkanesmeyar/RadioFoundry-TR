@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Codeplug: an open-firmware codeplug in the board's data flash (docs/spec/open-firmware-cps.md 7,
 // docs/spec/hardware-dm1701.md 13.2), or a small built-in set of simplex FM channels when there is none.
 // Records are read from flash on demand; RAM holds only an in-use bitmap of the channels and the used zone slots.
@@ -1449,6 +1450,13 @@ bool codeplug_set_aprs_freq(uint8_t n, uint32_t hz)
 	uint8_t f[4];
 	put_freq(f, hz);
 	return aprs_patch(n, 0x37u, f, sizeof(f));
+}
+
+bool codeplug_set_aprs_comment(uint8_t n, const char *text)
+{
+	uint8_t c[CODEPLUG_APRS_COMMENT];
+	put_name(c, text, sizeof(c));
+	return aprs_patch(n, 0x1Fu, c, sizeof(c));
 }
 #endif
 

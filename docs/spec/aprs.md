@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 Furkan Esmeyar TA1XF -->
 
 # APRS
 
@@ -466,8 +467,12 @@ message addressed to us is accepted (`CONFIG_APRS_RX`, guarded).
 activity line reads "APRS: <callsign> <age>" instead of the generic "Last activity Xm ago". The 2 s threshold
 accounts for the FM squelch tail between packet decode and squelch close.
 
-The rest (symbol, comment, digital destination, ambiguity, iGate, digipeater, fixed altitude) is set over the
-debug link (`rfoundry_debug.py aprs set`) and later by qdmr through the native codeplug.
+Comment (the last row, with `CONFIG_CHANNEL_EDIT`): text entry on the codeplug APRS record 1's comment (23 characters,
+`codeplug_set_aprs_comment`), written as a storage job; the engine takes it when `codeplug_serial()` changes. A codeplug
+without that record dims the row and says "No APRS record: add one with the CPS": the radio doesn't make the record.
+
+The rest (symbol, digital destination, ambiguity, iGate, digipeater, fixed altitude) is set over the debug link
+(`rfoundry_debug.py aprs set`) and later by qdmr through the native codeplug.
 
 ## 11. Settings
 

@@ -543,9 +543,27 @@ static struct {
 		uint32_t ago_ms;
 	} extras[12];
 } aprs_sim;
+// The codeplug's APRS record 1 and its comment (Settings > APRS > Comment): aprs:norecord takes the record away
+static char sim_aprs_comment[24];
+static bool sim_aprs_record;
+bool ui_svc_aprs_comment(char out[24])
+{
+	memcpy(out, sim_aprs_comment, sizeof sim_aprs_comment);
+	return sim_aprs_record;
+}
+bool ui_svc_aprs_set_comment(const char *text)
+{
+	if (!sim_aprs_record)
+		return false;
+	strncpy(sim_aprs_comment, text, sizeof sim_aprs_comment - 1);
+	sim_aprs_comment[sizeof sim_aprs_comment - 1] = '\0';
+	return true;
+}
 static void aprs_sim_reset(void)
 {
 	memset(&aprs_sim, 0, sizeof aprs_sim);
+	sim_aprs_comment[0] = '\0';
+	sim_aprs_record = true;
 	aprs_sim.cfg.region = APRS_REGION_NA;
 	aprs_sim.cfg.ssid = 7;
 	aprs_sim.cfg.path = APRS_PATH_WIDE1_WIDE2;
@@ -902,6 +920,18 @@ uint16_t codeplug_channel_count(void)
 	return top;
 }
 
+// Built-in channels deleted (Delete channel, zone_edit_delete_channel); a channel written there later is back
+#define SIM_DELETED	8
+static uint16_t sim_deleted[SIM_DELETED];
+static uint8_t n_deleted;
+static bool sim_is_deleted(uint16_t number)
+{
+	for (uint8_t i = 0; i < n_deleted; i++)
+		if (sim_deleted[i] == number)
+			return true;
+	return false;
+}
+
 bool codeplug_channel(uint16_t number, channel_t *out)
 {
 	const channel_t *e = sim_edit(number);
@@ -909,6 +939,8 @@ bool codeplug_channel(uint16_t number, channel_t *out)
 		*out = *e;
 		return true;
 	}
+	if (sim_is_deleted(number))
+		return false;
 	if (full_channels && number > 40 && number <= CODEPLUG_CHANNELS_MAX) {
 		// "Far 41" ...: channel 1's settings at each number, none at 42, 45, 48 ...
 		if (number % 3u == 0 || !codeplug_channel(1, out))
@@ -1093,13 +1125,20 @@ bool codeplug_set_channel(uint16_t number, const channel_t *ch) { return ui_svc_
 // Only a channel the editor wrote (Copy here's rollback when its zone write fails)
 bool codeplug_delete_channel(uint16_t number)
 {
+	bool found = false;
 	for (uint8_t i = 0; i < n_edits; i++) {
 		if (sim_edits[i].number == number) {
 			sim_edits[i] = sim_edits[--n_edits];
-			return true;
+			found = true;
+			break;
 		}
 	}
-	return false;
+	channel_t c;
+	if (codeplug_channel(number, &c) && n_deleted < SIM_DELETED) {
+		sim_deleted[n_deleted++] = number;	// a built-in one under it goes too
+		found = true;
+	}
+	return found;
 }
 void storage_lock(void) { }
 void storage_unlock(void) { }
@@ -2894,6 +2933,7 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	t3_dial_digits[0] = t3_cli_digits[0] = 0;
 #endif
 	n_edits = 0;
+	n_deleted = 0;
 	n_ct_edits = 0;
 	sim_names_reset();
 	sim_cp_serial = 0;
@@ -3270,6 +3310,7 @@ static bool check(const char *kv, char *err, size_t len)
 	else if (strcmp(key, "pos_source") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_POS_SOURCE));
 	else if (strcmp(key, "aprs_power") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.power);
 	else if (strcmp(key, "aprs_path") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.path);
+	else if (strcmp(key, "aprs_comment") == 0) snprintf(got, sizeof got, "%s", sim_aprs_comment);
 	else if (strcmp(key, "aprs_ssid") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.ssid);
 	else if (strcmp(key, "utc_offset") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_UTC_OFFSET));
 	else if (strcmp(key, "pos_alt") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_POS_FIXED_ALT));
@@ -3833,6 +3874,8 @@ static bool run_token(char *t, char *err, size_t len)
 	if (strcmp(t, "aprs") == 0 && arg != NULL) {	// aprs:off (not built), aprs:nocall, aprs:nopos, aprs:custom (a custom frequency set)
 		aprs_sim.off = strcmp(arg, "off") == 0;
 		aprs_sim.no_call = strcmp(arg, "nocall") == 0;
+		if (strcmp(arg, "norecord") == 0)
+			sim_aprs_record = false;
 		aprs_sim.message = strcmp(arg, "message") == 0;
 		if (aprs_sim.message)
 			aprs_sim.message_ms = now_ms;
