@@ -36,6 +36,12 @@ deponun **Issues** bölümünü kullanın. Eklenen özellikler ana projeye de ka
 | ![Harita ve APRS](docs/fork/sim-map-aprs.png) | ![APRS ikonları](docs/fork/sim-aprs-icons.png) |
 | ![Menü ikonları](docs/fork/sim-menu-icons.png) | ![Keşan haritası](docs/fork/sim-map-kesan.png) |
 
+| Saat (telsizde) | Yükseklikli sabit konum (telsizde) |
+|---|---|
+| ![Saat](docs/fork/radio-clock.png) | ![Sabit konum](docs/fork/radio-fixed-altitude.png) |
+| **APRS yorumu** (telsizde) | **Kanal silme** (telsizde) |
+| ![APRS yorumu](docs/fork/radio-aprs-comment.png) | ![Kanal silme](docs/fork/radio-channel-delete.png) |
+
 Her özellik ayrı bir derleme anahtarıyla gelir (`CONFIG_LANG_TR`, `CONFIG_MAP`, `CONFIG_SCOPE`); DM-1701 için hepsi
 açıktır ve telsiz Türkçe başlar. Kod RadioFoundry'nin "tek kod, çok telsiz" kurallarına göre yazıldı: başka
 telsizlerde de derlenebilir, ancak yalnızca DM-1701'de denendi.

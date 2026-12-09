@@ -41,3 +41,11 @@ SPDX-License-Identifier = "Apache-2.0"
 path = ["tests/data/map/**"]
 SPDX-FileCopyrightText = ["2026 The RadioFoundry Authors", "2026 Furkan Esmeyar TA1XF"]
 SPDX-License-Identifier = "MIT"
+
+# The fork's screenshots. The map ones (*map*.png) also show OpenStreetMap data, (c) OpenStreetMap contributors (ODbL);
+# the READMEs give that attribution
+[[annotations]]
+path = ["docs/fork/**"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 The RadioFoundry Authors", "2026 Furkan Esmeyar TA1XF"]
+SPDX-License-Identifier = "MIT"
