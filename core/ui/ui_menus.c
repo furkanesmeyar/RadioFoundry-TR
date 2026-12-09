@@ -58,7 +58,7 @@
 #endif
 
 extern const ui_scr_def_t ui_find_screen;
-extern const ui_scr_def_t ui_aprs_screen, ui_aprs_heard_screen, ui_aprs_station_screen;	// ui_aprs.c
+extern const ui_scr_def_t ui_aprs_screen, ui_aprs_heard_screen, ui_aprs_station_screen, ui_aprs_symbol_screen;	// ui_aprs.c
 #if CONFIG_POSITION
 extern const ui_scr_def_t ui_fixed_pos_screen;	// ui_position.c
 #endif
@@ -8361,7 +8361,7 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
 #endif
 	[SCR_DIAG] = &diag_screen, [SCR_EMERGENCY] = &emergency_screen, [SCR_SCAN] = &scan_screen,
 	[SCR_ROAM] = &roam_screen, [SCR_APRS] = &ui_aprs_screen, [SCR_APRS_HEARD] = &ui_aprs_heard_screen,
-	[SCR_APRS_STATION] = &ui_aprs_station_screen,
+	[SCR_APRS_STATION] = &ui_aprs_station_screen, [SCR_APRS_SYMBOL] = &ui_aprs_symbol_screen,
 	[SCR_ABOUT] = &about_screen,
 #if CONFIG_POSITION
 	[SCR_FIXED_POS] = &ui_fixed_pos_screen,

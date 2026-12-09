@@ -15,6 +15,7 @@
 #include "i18n.h"
 #include "config.h"
 #include "board.h"
+#include "icons.h"
 
 // The services when APRS isn't built (and in the UI simulator): nothing there
 #define WEAK __attribute__((weak))
@@ -43,7 +44,7 @@ WEAK bool ui_svc_aprs_station_find(const char *call, aprs_station_t *out) { (voi
 WEAK bool ui_svc_aprs_range(const aprs_station_t *s, uint32_t *m, uint16_t *deg) { (void)s; (void)m; (void)deg; return false; }
 
 enum { AP_SEND, AP_AUTO, AP_FREQ, AP_POWER, AP_PATH, AP_SSID, AP_INTERVAL, AP_SMART, AP_VIA, AP_KISS, AP_HEARD, AP_MUTE,
-       AP_COMMENT, AP_COUNT };
+       AP_COMMENT, AP_SYMBOL, AP_COUNT };
 
 // The rows this build shows, in order: the packet rows (SSID too) only with the AX.25 backend (CONFIG_APRS_AFSK),
 // "Send via" only when there is a choice (both backends built)
@@ -69,7 +70,33 @@ static const uint8_t rows[] = {
 #if CONFIG_APRS_AFSK && CONFIG_CHANNEL_EDIT
 	AP_COMMENT,	// after SSID, so the rows above keep their places
 #endif
+	AP_SYMBOL,	// last
 };
+
+// Settings > APRS > Symbol: the symbols offered (APRS101 appendix 2, the primary table), each with its menu icon
+static const struct {
+	char code;
+	uint8_t icon;
+	tr_id_t name;
+} symbols[] = {
+	{ '[', ICON_PERSON, TRN(APRS_SYM_PERSON, "Person") }, { '>', ICON_CAR, TRN(APRS_SYM_CAR, "Car") },
+	{ 'j', ICON_CAR, TRN(APRS_SYM_JEEP, "Jeep") }, { 'v', ICON_TRUCK, TRN(APRS_SYM_VAN, "Van") },
+	{ 'k', ICON_TRUCK, TRN(APRS_SYM_TRUCK, "Truck") }, { 'R', ICON_TRUCK, TRN(APRS_SYM_RV, "RV") },
+	{ '<', ICON_BIKE, TRN(APRS_SYM_MOTORCYCLE, "Motorcycle") }, { 'b', ICON_BIKE, TRN(APRS_SYM_BICYCLE, "Bicycle") },
+	{ '-', ICON_HOUSE, TRN(APRS_SYM_HOUSE, "House") }, { ';', ICON_TENT, TRN(APRS_SYM_CAMP, "Campground") },
+	{ 's', ICON_BOAT, TRN(APRS_SYM_BOAT, "Boat") }, { '\'', ICON_PLANE, TRN(APRS_SYM_AIRCRAFT, "Aircraft") },
+	{ 'O', ICON_BALLOON, TRN(APRS_SYM_BALLOON, "Balloon") }, { '_', ICON_CLOUD, TRN(APRS_SYM_WEATHER, "Weather station") },
+};
+#define N_SYMBOLS	((uint16_t)(sizeof(symbols) / sizeof(symbols[0])))
+
+// The offered symbol cfg sends, N_SYMBOLS when it is another one
+static uint16_t symbol_index(const aprs_cfg_t *c)
+{
+	for (uint16_t i = 0; i < N_SYMBOLS; i++)
+		if (c->sym_table == '/' && c->sym_code == symbols[i].code)
+			return i;
+	return N_SYMBOLS;
+}
 #define N_ROWS	((uint16_t)(sizeof(rows) / sizeof(rows[0])))
 
 // Beacons go out on RF only: no DMR backend, or the setting says so
@@ -249,7 +276,8 @@ static void aprs_item(uint16_t i, ui_item_t *it)
 		TRN(APRS_LABEL_INTERVAL, "Interval"),
 		TRN(APRS_LABEL_SMARTBEACONING, "SmartBeaconing"), TRN(APRS_LABEL_SEND_VIA, "Send via"),
 		TRN(APRS_LABEL_KISS_ON_USB, "KISS on USB"), TRN(APRS_ROW_STATIONS_HEARD, "Stations heard"),
-		TRN(APRS_LABEL_MUTE, "Mute APRS audio"), TRN(APRS_LABEL_COMMENT, "Comment") };
+		TRN(APRS_LABEL_MUTE, "Mute APRS audio"), TRN(APRS_LABEL_COMMENT, "Comment"),
+		TRN(APRS_LABEL_SYMBOL, "Symbol") };
 	aprs_view_t v;
 	aprs_cfg_t c;
 	bool built = ui_svc_aprs_view(&v);
@@ -325,6 +353,16 @@ static void aprs_item(uint16_t i, ui_item_t *it)
 		if (!ui_svc_aprs_comment(cm))
 			it->flags |= UI_ITEM_DIM;	// no APRS record in the codeplug to hold it
 		sb_str(&b, cm[0] != '\0' ? cm : TR(VALUE_NONE, "None"));
+		break;
+	}
+	case AP_SYMBOL: {
+		uint16_t k = symbol_index(&c);
+		if (k < N_SYMBOLS) {
+			sb_str(&b, tr(symbols[k].name));
+		} else {
+			sb_chr(&b, c.sym_table);	// one not offered here (set elsewhere): its two characters
+			sb_chr(&b, c.sym_code);
+		}
 		break;
 	}
 	case AP_HEARD:
@@ -413,6 +451,9 @@ static void aprs_select(uint16_t i, bool hold)
 			ui_push(SCR_APRS_HEARD, 0);
 		}
 		return;
+	case AP_SYMBOL:
+		ui_push(SCR_APRS_SYMBOL, 0);
+		return;
 #if CONFIG_APRS_AFSK && CONFIG_CHANNEL_EDIT
 	case AP_COMMENT:
 		if (!ui_svc_aprs_comment(comment_text)) {
@@ -427,6 +468,49 @@ static void aprs_select(uint16_t i, bool hold)
 	ui_svc_aprs_set_cfg(&c);
 	ui_dirty();
 }
+
+// --- The symbol picker (Settings > APRS > Symbol): OK sends that symbol from the next position on ---
+static uint16_t sym_count(void) { return N_SYMBOLS; }
+
+static void sym_item(uint16_t i, ui_item_t *it)
+{
+	if (i >= N_SYMBOLS)
+		return;
+	str_copy(it->label, sizeof it->label, tr(symbols[i].name));
+	it->icon = symbols[i].icon;
+	aprs_cfg_t c;
+	ui_svc_aprs_cfg(&c);
+	if (symbol_index(&c) == i)
+		str_copy(it->value, sizeof it->value, TR(APRS_VALUE_IN_USE, "In use"));
+}
+
+static void sym_enter(void)
+{
+	aprs_cfg_t c;
+	ui_svc_aprs_cfg(&c);
+	uint16_t k = symbol_index(&c);
+	ui_frame()->focus = k < N_SYMBOLS ? k : 0;
+}
+
+static void sym_select(uint16_t i, bool hold)
+{
+	(void)hold;
+	if (i >= N_SYMBOLS)
+		return;
+	aprs_cfg_t c;
+	ui_svc_aprs_cfg(&c);
+	c.sym_table = '/';
+	c.sym_code = symbols[i].code;
+	ui_svc_aprs_set_cfg(&c);
+	ui_pop();
+	ui_toast(tr(symbols[i].name));
+}
+
+const ui_scr_def_t ui_aprs_symbol_screen = {
+	.name = "aprs-symbol", .flags = SF_LIST | SF_FIELD, .prefix = TRN(APRS_LABEL_SYMBOL, "Symbol"),
+	.hint = TRN(HINT_OK_CHOOSE_BACK_CANCELS, "OK choose  Back cancel"),
+	.count = sym_count, .item = sym_item, .select = sym_select, .enter = sym_enter,
+};
 
 const ui_scr_def_t ui_aprs_screen = {
 	.name = "aprs", .flags = SF_LIST | SF_NUMBERED | SF_FIELD | SF_HINT_FN, .prefix = TRX(WORD_APRS, "APRS"),

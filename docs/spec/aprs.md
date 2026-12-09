@@ -471,7 +471,13 @@ Comment (the last row, with `CONFIG_CHANNEL_EDIT`): text entry on the codeplug A
 `codeplug_set_aprs_comment`), written as a storage job; the engine takes it when `codeplug_serial()` changes. A codeplug
 without that record dims the row and says "No APRS record: add one with the CPS": the radio doesn't make the record.
 
-The rest (symbol, digital destination, ambiguity, iGate, digipeater, fixed altitude) is set over the debug link
+Symbol (the last row): the picker (`aprs-symbol`) offers 14 symbols of the primary table, each with a menu icon
+(`core/ui/icons.c`): person `/[` (the default), car `/>`, jeep `/j`, van `/v`, truck `/k`, RV `/R`, motorcycle `/<`,
+bicycle `/b`, house `/-`, campground `/;`, boat `/s`, aircraft `/'`, balloon `/O`, weather station `/_`. It opens on
+the one in use ("In use"); OK stores it in the settings (`settings_t.aprs_symbol`) and the next position carries it.
+The row shows a symbol not offered there as its two characters.
+
+The rest (digital destination, ambiguity, iGate, digipeater, fixed altitude) is set over the debug link
 (`rfoundry_debug.py aprs set`) and later by qdmr through the native codeplug.
 
 ## 11. Settings

@@ -49,7 +49,11 @@ the radio its position).
 **Comment** (the last row) is the text your position reports carry, up to 23 characters: OK, type it as a name, OK.
 It lives in the codeplug's APRS record; a codeplug without one dims the row (add the record with the Codeplug Editor).
 
-The symbol and the DMR destination are set with the debug tool for now
+**Symbol** (the last row) is the icon maps show for you: OK opens the list (person, car, jeep, van, truck, RV,
+motorcycle, bicycle, house, campground, boat, aircraft, balloon, weather station), OK on one picks it. A person on foot
+is the default.
+
+The DMR destination is set with the debug tool for now
 (`tools/rfoundry_debug.py aprs set ...`), later with qdmr.
 
 ## Station details

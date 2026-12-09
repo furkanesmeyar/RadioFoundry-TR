@@ -50,6 +50,7 @@ typedef enum {
 	SCR_MAP,			// Tools > Map (CONFIG_MAP): the map pack around our position
 	SCR_SCOPE,			// Tools > Scope (CONFIG_SCOPE): the band scope's spectrum and waterfall
 	SCR_CLOCK,			// Settings > Location > Clock (CONFIG_CLOCK): date, time, time zone
+	SCR_APRS_SYMBOL,		// Settings > APRS > Symbol: the symbol picker
 	SCR_CHDEL,			// a zone channel's Delete channel: the question (CONFIG_ZONE_EDIT)
 #if CONFIG_BACKLIGHT_TEST
 	SCR_BL_TEST,			// Settings > Advanced > Backlight tests

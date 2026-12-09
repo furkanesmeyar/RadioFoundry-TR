@@ -566,6 +566,8 @@ static void aprs_sim_reset(void)
 	sim_aprs_record = true;
 	aprs_sim.cfg.region = APRS_REGION_NA;
 	aprs_sim.cfg.ssid = 7;
+	aprs_sim.cfg.sym_table = '/';
+	aprs_sim.cfg.sym_code = '[';
 	aprs_sim.cfg.path = APRS_PATH_WIDE1_WIDE2;
 	aprs_sim.cfg.level = 50;
 }
@@ -3310,6 +3312,7 @@ static bool check(const char *kv, char *err, size_t len)
 	else if (strcmp(key, "pos_source") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_POS_SOURCE));
 	else if (strcmp(key, "aprs_power") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.power);
 	else if (strcmp(key, "aprs_path") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.path);
+	else if (strcmp(key, "aprs_symbol") == 0) snprintf(got, sizeof got, "%c%c", aprs_sim.cfg.sym_table, aprs_sim.cfg.sym_code);
 	else if (strcmp(key, "aprs_comment") == 0) snprintf(got, sizeof got, "%s", sim_aprs_comment);
 	else if (strcmp(key, "aprs_ssid") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.ssid);
 	else if (strcmp(key, "utc_offset") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_UTC_OFFSET));
