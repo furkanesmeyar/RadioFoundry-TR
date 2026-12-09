@@ -23,6 +23,8 @@ release: report problems in this repository's **Issues**. The features are also 
 | ![Clock](docs/fork/radio-clock.png) | ![Fixed position](docs/fork/radio-fixed-altitude.png) |
 | **APRS comment** (on the radio) | **Delete channel** (on the radio) |
 | ![APRS comment](docs/fork/radio-aprs-comment.png) | ![Delete channel](docs/fork/radio-channel-delete.png) |
+| **APRS symbol** (on the radio) | |
+| ![APRS symbol](docs/fork/radio-aprs-symbol.png) | |
 
 | Feature | What it does | Spec |
 |---|---|---|

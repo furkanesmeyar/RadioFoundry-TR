@@ -41,6 +41,8 @@ deponun **Issues** bölümünü kullanın. Eklenen özellikler ana projeye de ka
 | ![Saat](docs/fork/radio-clock.png) | ![Sabit konum](docs/fork/radio-fixed-altitude.png) |
 | **APRS yorumu** (telsizde) | **Kanal silme** (telsizde) |
 | ![APRS yorumu](docs/fork/radio-aprs-comment.png) | ![Kanal silme](docs/fork/radio-channel-delete.png) |
+| **APRS simgesi** (telsizde) | |
+| ![APRS simgesi](docs/fork/radio-aprs-symbol.png) | |
 
 Her özellik ayrı bir derleme anahtarıyla gelir (`CONFIG_LANG_TR`, `CONFIG_MAP`, `CONFIG_SCOPE`); DM-1701 için hepsi
 açıktır ve telsiz Türkçe başlar. Kod RadioFoundry'nin "tek kod, çok telsiz" kurallarına göre yazıldı: başka
