@@ -53,6 +53,9 @@ It lives in the codeplug's APRS record; a codeplug without one dims the row (add
 motorcycle, bicycle, house, campground, boat, aircraft, balloon, weather station), OK on one picks it. A person on foot
 is the default.
 
+With dual watch, positions over DMR go out on the selected channel: one due while the radio looks at the other channel
+waits (up to 30 s) until it is back.
+
 **DMR destination** (the last row, on radios with APRS over DMR) is the private ID your DMR positions go to:
 BrandMeister's APRS gateway, `<MCC>999` with your master's country code (Turkey: 286999, US: 310999, the default).
 OK, type the ID, OK. Back takes a digit back; with nothing typed the ID stays. Dimmed when Send via is AFSK only.

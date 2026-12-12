@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // Inside the APRS engine: what aprs.c (the engine: settings, beacon triggers, the view) and aprs_ax25.c (everything
 // AX.25: frames, AFSK jobs, messages, KISS, receive; CONFIG_APRS_AFSK) share. One state block, aprs_s: the radio task
 // changes it in aprs_tick / aprs_rf_* / aprs_rx_*, other tasks through the any-task calls; every access is under
@@ -35,6 +36,7 @@ typedef struct {
 	aprs_beacon_t bc;
 	uint32_t now;
 	bool dmr_due;		// a digital beacon to send (outside the lock)
+	uint32_t dmr_due_ms;	// ... since when: it waits for a DMR channel up to APRS_DMR_WAIT_MS
 	bool reload;
 	aprs_view_t v;
 #if CONFIG_APRS_AFSK
