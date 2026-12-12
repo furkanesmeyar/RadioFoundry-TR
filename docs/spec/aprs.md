@@ -330,7 +330,8 @@ as a private data call to the destination ID (default 310999). BrandMeister's AP
 (`<MCC>999`) is recommended. The old 5057 was
 retired on 2019-03-01 (<https://news.brandmeister.network/gps-5057-destination/>,
 <https://wiki.brandmeister.network/index.php/APRS>). A radio that already saved its APRS settings keeps the stored
-value: run `aprs set dmr_dst <MCC>999` (US: `aprs set dmr_dst 310999`).
+value: set Settings > APRS > DMR destination (section 10), or run `aprs set dmr_dst <MCC>999` (US:
+`aprs set dmr_dst 310999`).
 
 - Motorola LRRP triggered location report (the default): UDP port 4001, built by `dmrLrrp.c`.
 - ETSI UDT location (`dmr_udt` on): `dmrDataBuildUDTLocation`. BrandMeister forwards the position reports of Motorola
@@ -477,7 +478,11 @@ bicycle `/b`, house `/-`, campground `/;`, boat `/s`, aircraft `/'`, balloon `/O
 the one in use ("In use"); OK stores it in the settings (`settings_t.aprs_symbol`) and the next position carries it.
 The row shows a symbol not offered there as its two characters.
 
-The rest (digital destination, ambiguity, iGate, digipeater, fixed altitude) is set over the debug link
+DMR destination (the last row, with `CONFIG_APRS_DMR`): the private ID of section 8 (`aprs_cfg_t.dmr_dst`,
+`settings_t.aprs_dmr_dst`). OK opens a digit entry: up to 8 digits, at most 16776415; OK stores a typed ID (none typed:
+unchanged), Back takes a digit back and with none leaves. Dimmed when positions go out on RF only.
+
+The rest (ambiguity, iGate, digipeater, fixed altitude) is set over the debug link
 (`rfoundry_debug.py aprs set`) and later by qdmr through the native codeplug.
 
 ## 11. Settings

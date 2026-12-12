@@ -44,7 +44,7 @@ WEAK bool ui_svc_aprs_station_find(const char *call, aprs_station_t *out) { (voi
 WEAK bool ui_svc_aprs_range(const aprs_station_t *s, uint32_t *m, uint16_t *deg) { (void)s; (void)m; (void)deg; return false; }
 
 enum { AP_SEND, AP_AUTO, AP_FREQ, AP_POWER, AP_PATH, AP_SSID, AP_INTERVAL, AP_SMART, AP_VIA, AP_KISS, AP_HEARD, AP_MUTE,
-       AP_COMMENT, AP_SYMBOL, AP_COUNT };
+       AP_COMMENT, AP_SYMBOL, AP_DMR_DST, AP_COUNT };
 
 // The rows this build shows, in order: the packet rows (SSID too) only with the AX.25 backend (CONFIG_APRS_AFSK),
 // "Send via" only when there is a choice (both backends built)
@@ -70,7 +70,10 @@ static const uint8_t rows[] = {
 #if CONFIG_APRS_AFSK && CONFIG_CHANNEL_EDIT
 	AP_COMMENT,	// after SSID, so the rows above keep their places
 #endif
-	AP_SYMBOL,	// last
+	AP_SYMBOL,
+#if CONFIG_APRS_DMR
+	AP_DMR_DST,	// last: the private ID DMR positions go to (aprs.md 8)
+#endif
 };
 
 // Settings > APRS > Symbol: the symbols offered (APRS101 appendix 2, the primary table), each with its menu icon
@@ -192,6 +195,13 @@ static bool freq_typing;
 static char freq_digits[UI_ENTRY_MAX + 1];
 static uint8_t freq_len;
 
+// The DMR destination typed on its row: a private ID, at most 8 digits
+#define DST_DIGITS_MAX	8u
+#define DST_ID_MAX	16776415u	// the IDs above are the network's (CODEPLUG_DMR_ID_MAX)
+static bool dst_typing;
+static uint32_t dst_value;
+static uint8_t dst_len;
+
 static void freq_start(void)
 {
 	freq_typing = true;
@@ -217,8 +227,52 @@ static void freq_done(void)
 	ui_svc_aprs_set_cfg(&c);
 }
 
+// The DMR destination's entry: digits, OK sets it (nothing typed: unchanged), Back takes a digit back or leaves
+static bool dst_key(const input_event_t *ev)
+{
+	bool press = ev->gesture == GESTURE_PRESS || ev->gesture == GESTURE_LONG;
+	bool digit = ev->action >= ACT_DIGIT_0 && ev->action <= ACT_DIGIT_9;
+	if (digit || ev->action == ACT_SELECT || ev->action == ACT_BACK) {
+		if (digit && press) {
+			uint32_t v = dst_value * 10u + (uint32_t)(ev->action - ACT_DIGIT_0);
+			if (dst_len < DST_DIGITS_MAX && v <= DST_ID_MAX) {
+				dst_value = v;
+				dst_len++;
+			} else {
+				ui_toast(TR(TOAST_ID_MAX_PRIVATE, "IDs go up to 16776415"));
+			}
+		} else if (ev->action == ACT_SELECT && press) {
+			if (dst_value != 0) {
+				aprs_cfg_t c;
+				ui_svc_aprs_cfg(&c);
+				c.dmr_dst = dst_value;
+				ui_svc_aprs_set_cfg(&c);
+				ui_toast(TR(APRS_TOAST_DMR_DST_SET, "Destination saved"));
+			}
+			dst_typing = false;
+		} else if (ev->action == ACT_BACK && ev->gesture == GESTURE_PRESS) {
+			if (dst_len > 0) {
+				dst_len--;
+				dst_value /= 10u;
+			} else {
+				dst_typing = false;
+			}
+		}
+		ui_dirty();
+		return true;
+	}
+	if (press || ev->gesture == GESTURE_REPEAT || ev->action == ACT_ENC_STEP) {
+		dst_typing = false;	// another key leaves the entry unchanged and does its own job
+		ui_dirty();
+	}
+	return false;
+}
+
 static bool aprs_key(const input_event_t *ev)
 {
+	if (dst_typing) {
+		return dst_key(ev);
+	}
 	if (!freq_typing) {
 		return false;
 	}
@@ -251,11 +305,12 @@ static bool aprs_key(const input_event_t *ev)
 static void aprs_enter(void)
 {
 	freq_typing = false;
+	dst_typing = false;
 }
 
 static const char *aprs_hint(void)
 {
-	return freq_typing ? TR(APRS_HINT_TYPING, "0-9 type  OK set  Back") : TR(HINT_0_9_PICK_BACK, "0-9 pick  Back");
+	return freq_typing || dst_typing ? TR(APRS_HINT_TYPING, "0-9 type  OK set  Back") : TR(HINT_0_9_PICK_BACK, "0-9 pick  Back");
 }
 
 static uint8_t interval_index(uint16_t s)
@@ -277,7 +332,7 @@ static void aprs_item(uint16_t i, ui_item_t *it)
 		TRN(APRS_LABEL_SMARTBEACONING, "SmartBeaconing"), TRN(APRS_LABEL_SEND_VIA, "Send via"),
 		TRN(APRS_LABEL_KISS_ON_USB, "KISS on USB"), TRN(APRS_ROW_STATIONS_HEARD, "Stations heard"),
 		TRN(APRS_LABEL_MUTE, "Mute APRS audio"), TRN(APRS_LABEL_COMMENT, "Comment"),
-		TRN(APRS_LABEL_SYMBOL, "Symbol") };
+		TRN(APRS_LABEL_SYMBOL, "Symbol"), TRN(APRS_LABEL_DMR_DST, "DMR destination") };
 	aprs_view_t v;
 	aprs_cfg_t c;
 	bool built = ui_svc_aprs_view(&v);
@@ -355,6 +410,19 @@ static void aprs_item(uint16_t i, ui_item_t *it)
 		sb_str(&b, cm[0] != '\0' ? cm : TR(VALUE_NONE, "None"));
 		break;
 	}
+	case AP_DMR_DST:
+		if (rf_only(&c) && CONFIG_APRS_AFSK) {
+			it->flags |= UI_ITEM_DIM;	// positions go out on RF only: the ID isn't used
+		}
+		if (dst_typing) {
+			if (dst_len > 0) {
+				sb_u32(&b, dst_value, 1);
+			}
+			sb_chr(&b, '_');
+		} else {
+			sb_u32(&b, c.dmr_dst, 1);
+		}
+		break;
 	case AP_SYMBOL: {
 		uint16_t k = symbol_index(&c);
 		if (k < N_SYMBOLS) {
@@ -453,6 +521,12 @@ static void aprs_select(uint16_t i, bool hold)
 		return;
 	case AP_SYMBOL:
 		ui_push(SCR_APRS_SYMBOL, 0);
+		return;
+	case AP_DMR_DST:
+		dst_typing = true;	// the stored ID stays until OK sets a typed one
+		dst_value = 0;
+		dst_len = 0;
+		ui_dirty();
 		return;
 #if CONFIG_APRS_AFSK && CONFIG_CHANNEL_EDIT
 	case AP_COMMENT:

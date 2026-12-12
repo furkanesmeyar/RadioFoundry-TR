@@ -978,6 +978,16 @@ msgctxt "APRS_BODY_SENT"
 msgid "  Sent "
 msgstr "  Envoyé "
 
+#: core/ui/ui_aprs.c core/ui/ui_menus.c
+msgctxt "TOAST_ID_MAX_PRIVATE"
+msgid "IDs go up to 16776415"
+msgstr "Max ID 16776415"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_DMR_DST_SET"
+msgid "Destination saved"
+msgstr "Destination enregistrée"
+
 #: core/ui/ui_aprs.c
 msgctxt "APRS_HINT_TYPING"
 msgid "0-9 type  OK set  Back"
@@ -1052,6 +1062,11 @@ msgstr "Commentaire"
 msgctxt "APRS_LABEL_SYMBOL"
 msgid "Symbol"
 msgstr "Symbole"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_DMR_DST"
+msgid "DMR destination"
+msgstr "Destination DMR"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_NMEA_ON_USB"
@@ -2642,11 +2657,6 @@ msgstr "Sauvé comme canal "
 msgctxt "CHAN_TOAST_SAVED"
 msgid "Saved channel "
 msgstr "Canal enregistré "
-
-#: core/ui/ui_menus.c
-msgctxt "TOAST_ID_MAX_PRIVATE"
-msgid "IDs go up to 16776415"
-msgstr "Max ID 16776415"
 
 #: core/ui/ui_menus.c
 msgctxt "CHAN_TOAST_DCS_DIGITS"
