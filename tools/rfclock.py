@@ -18,7 +18,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rfoundry_debug import DebugLink, DebugLinkError  # noqa: E402
 
-CMD_CLOCK = 0x2A
+CMD_CLOCK = 0x71
 OP_GET, OP_SET = 0, 1
 SOURCES = ["not set", "real-time clock", "computer", "GPS", "set by hand"]
 

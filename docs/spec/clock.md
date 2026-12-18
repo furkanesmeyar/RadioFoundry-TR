@@ -46,7 +46,7 @@ supply, is not a time. On the STM32F4 the platform marks its own set in a backup
 
 ## 4. The CLOCK command
 
-Debug link command `0x2A` ([debuglink.md](debuglink.md)). Little endian.
+Debug link command `0x71` ([debuglink.md](debuglink.md)). Little endian.
 
 | Op | Name | Request after the op | Reply after the status |
 |---|---|---|---|

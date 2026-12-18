@@ -19,7 +19,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rfoundry_debug import DebugLink, DebugLinkError  # noqa: E402
 
-CMD_MAP = 0x29
+CMD_MAP = 0x70
 OP_INFO, OP_BEGIN, OP_DATA, OP_COMMIT, OP_ERASE = range(5)
 HEADER = 64
 CHUNK = 59		# the debug link's 64-byte request: op u8, offset u32, then the data

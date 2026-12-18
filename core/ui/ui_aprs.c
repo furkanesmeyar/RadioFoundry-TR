@@ -54,7 +54,7 @@ static const uint8_t rows[] = {
 	AP_FREQ, AP_POWER, AP_PATH,
 #endif
 	AP_INTERVAL, AP_SMART,
-#if CONFIG_APRS_AFSK && CONFIG_APRS_DMR
+#if CONFIG_APRS_AFSK && CONFIG_DMR
 	AP_VIA,
 #endif
 	AP_KISS,
@@ -71,7 +71,7 @@ static const uint8_t rows[] = {
 	AP_COMMENT,	// after SSID, so the rows above keep their places
 #endif
 	AP_SYMBOL,
-#if CONFIG_APRS_DMR
+#if CONFIG_APRS && CONFIG_DMR
 	AP_DMR_DST,	// last: the private ID DMR positions go to (aprs.md 8)
 #endif
 };
@@ -105,7 +105,7 @@ static uint16_t symbol_index(const aprs_cfg_t *c)
 // Beacons go out on RF only: no DMR backend, or the setting says so
 static bool rf_only(const aprs_cfg_t *c)
 {
-	return !CONFIG_APRS_DMR || c->via == APRS_VIA_RF;
+	return !(CONFIG_APRS && CONFIG_DMR) || c->via == APRS_VIA_RF;
 }
 
 static const uint16_t intervals[] = { 0, 60, 120, 300, 600, 1800 };

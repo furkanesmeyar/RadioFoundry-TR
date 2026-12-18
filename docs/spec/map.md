@@ -141,7 +141,7 @@ picked station is kept by its call.
 
 ## 6. The MAP command
 
-Debug link command `0x29`. One transfer at a time.
+Debug link command `0x70`. One transfer at a time.
 
 | Op | Request | Reply after the status |
 |---|---|---|
