@@ -8,45 +8,92 @@
 
 **RadioFoundry-TR**, DMR telsizler için açık kaynak yazılım olan [RadioFoundry](https://github.com/RadioFoundry/RadioFoundry)
 tabanlı bir sürümdür. Türkçe arayüz, OpenStreetMap görünümlü harita, haritada APRS istasyonları, bant tarayıcı
-(spektrum + şelale) ve menü ikonları ekler. Baofeng DM-1701 üzerinde geliştirildi ve denendi.
+(spektrum + şelale), renkli SSTV alma ve menü ikonları ekler. Baofeng DM-1701 üzerinde geliştirildi ve denendi.
 
 Bakımcı: **Furkan Esmeyar TA1XF**. RadioFoundry'nin resmi bir sürümü değildir; hatalar ve öneriler için bu
 deponun **Issues** bölümünü kullanın. Eklenen özellikler ana projeye de katkı olarak önerilmektedir.
 
-| Gerçek telsizde harita (Keşan) | Gerçek telsizde tarayıcı |
-|---|---|
-| ![Harita](docs/fork/radio-map.png) | ![Tarayıcı](docs/fork/radio-scope.png) |
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/map-kesan-1km.png" width="256" alt="Harita (telsizde)"><br><sub>Harita (telsizde)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/sstv-radio.png" width="256" alt="SSTV resmi (telsizde)"><br><sub>SSTV resmi (telsizde)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/scope-1.png" width="256" alt="Bant tarayıcı (telsizde)"><br><sub>Bant tarayıcı (telsizde)</sub></td>
+</tr>
+</table>
+
+Tüm ekran görüntüleri: [Ekran görüntüleri](#ekran-görüntüleri).
 
 ## Neler eklendi?
 
 | Özellik | Açıklama | Belge |
 |---|---|---|
-| **Türkçe arayüz** | Telsizdeki 1.173 metnin tamamı Türkçe. Ğ, ğ, İ, ı, Ş, ş harfleri yazı tiplerinin kendi harflerinden üretilerek tüm boyutlarda çiziliyor (ISO 8859-9). Kanal adlarında da Türkçe harf kullanılabilir | [translating.md](docs/dev/translating.md) |
+| **Türkçe arayüz** | Telsizdeki 1.267 metnin tamamı Türkçe. Ğ, ğ, İ, ı, Ş, ş harfleri yazı tiplerinin kendi harflerinden üretilerek tüm boyutlarda çiziliyor (ISO 8859-9). Kanal adlarında da Türkçe harf kullanılabilir | [translating.md](docs/dev/translating.md) |
 | **Harita** (Araçlar > Harita) | Kendi bölgenizin haritası; yollar, sokaklar, göller, parklar, kıyılar, il sınırları ve yer adları OpenStreetMap renkleriyle. Ölçek çubuğu, konum noktası, yakınlaştırma ve kaydırma | [map.md](docs/spec/map.md) |
+| **Haritada konum takibi** | GPS'li telsizde harita açıkken konumunuz hareket ettikçe harita onu izler. Kaydırınca takip durur, 5 yeniden başlatır | [map.md](docs/spec/map.md) |
 | **Haritada konum kaydetme** | Haritada **5'e uzun basın**: ekranın ortası sabit konum olur. GPS'siz telsizde konumu haritadan ayarlamanın en kolay yolu | [map.md](docs/spec/map.md) |
 | **Haritada APRS** | Duyulan istasyonlar sembollerine göre ikonlarla (araba, kamyon, ev, röle kulesi, iGate, hava istasyonu...). `#` ile istasyonlar arasında gezinme, uzaklık ve yön, `OK` ile istasyon sayfası; istasyon sayfasında "Haritada göster" | [map.md](docs/spec/map.md) |
+| **SSTV alma** (Araçlar > SSTV) | Herhangi bir FM kanalında Robot 36/72, Martin M1/M2, Scottie S1/S2/DX ve PD 50/90/120/180 resimlerini renkli gösterir. Uydu sayfasında 5'e basınca ISS gibi bir uydudan gelen SSTV Doppler düzeltmesiyle açılır. Son resim `tools/rfsstv.py save resim.png` ile bilgisayara alınır | [sstv.md](docs/spec/sstv.md) |
 | **Bant tarayıcı** (Araçlar > Tarayıcı) | 100 kHz–10 MHz genişlikte spektrum ve aşağı akan şelale; en güçlü sinyali ortalama ve `OK` ile dinleme. Yalnızca ekran açıkken çalışır | [scope.md](docs/spec/scope.md) |
 | **Saat** (Ayarlar > Konum > Saat) | Telsizin gerçek zaman saati UTC'yi tutar; DM-1701'de telsiz kapalıyken de çalışır. Bilgisayardan `tools/rfclock.py set` ile ya da elle ayarlanır; saat dilimi ve yerel saat. GPS'siz telsizde uydu geçişleri için gerekir (sabit konumun yeni **Yükseklik** satırını da doldurun) | [clock.md](docs/spec/clock.md) |
 | **Kanal silme, APRS yorumu, simgesi ve DMR hedefi** | Telsizden kanal silme (bölge listesinde kanalda `#` → 7), APRS yorumunu yazma, ikonlu 14 simgeden APRS simgesini seçme ve DMR APRS hedef ID'sini girme (Ayarlar > APRS > Yorum, Simge, DMR hedefi; Türkiye BrandMeister için 286999) | [ui.md](docs/spec/ui.md), [aprs.md](docs/spec/aprs.md) |
 | **Menü ikonları** | Ana menü, Araçlar ve Ayarlar'da 8x8 ikonlar | [ui.md](docs/spec/ui.md) |
 | **Çift izlemede P25/NXDN** | Panellerde arayan ünite ve konuşma grubu | [radio-features.md](docs/spec/radio-features.md) |
 
-| | |
-|---|---|
-| ![Harita ve APRS](docs/fork/sim-map-aprs.png) | ![APRS ikonları](docs/fork/sim-aprs-icons.png) |
-| ![Menü ikonları](docs/fork/sim-menu-icons.png) | ![Keşan haritası](docs/fork/sim-map-kesan.png) |
-
-| Saat (telsizde) | Yükseklikli sabit konum (telsizde) |
-|---|---|
-| ![Saat](docs/fork/radio-clock.png) | ![Sabit konum](docs/fork/radio-fixed-altitude.png) |
-| **APRS yorumu** (telsizde) | **Kanal silme** (telsizde) |
-| ![APRS yorumu](docs/fork/radio-aprs-comment.png) | ![Kanal silme](docs/fork/radio-channel-delete.png) |
-| **APRS simgesi** (telsizde) | **DMR hedefi** (telsizde) |
-| ![APRS simgesi](docs/fork/radio-aprs-symbol.png) | ![DMR hedefi](docs/fork/radio-aprs-dmr-destination.png) |
-
-Her özellik ayrı bir derleme anahtarıyla gelir (`CONFIG_LANG_TR`, `CONFIG_MAP`, `CONFIG_SCOPE`); DM-1701 için hepsi
-açıktır ve telsiz Türkçe başlar. Kod RadioFoundry'nin "tek kod, çok telsiz" kurallarına göre yazıldı: başka
+Her özellik ayrı bir derleme anahtarıyla gelir (`CONFIG_LANG_TR`, `CONFIG_MAP`, `CONFIG_SCOPE`, `CONFIG_SSTV`); DM-1701 için
+hepsi açıktır ve telsiz Türkçe başlar. Yer açmak için DM-1701 sürümünde DMR trunking (`CONFIG_DMR_TRUNK`) kapalıdır. Kod RadioFoundry'nin "tek kod, çok telsiz" kurallarına göre yazıldı: başka
 telsizlerde de derlenebilir, ancak yalnızca DM-1701'de denendi.
+
+## Ekran görüntüleri
+
+<table>
+<tr><th colspan="3" align="left">Harita</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/map-kesan-5km.png" width="256" alt="Keşan, 5 km ölçek"><br><sub>Keşan, 5 km ölçek</sub></td>
+<td align="center" width="33%"><img src="docs/fork/map-kesan-1km.png" width="256" alt="Keşan, 1 km (telsizde)"><br><sub>Keşan, 1 km (telsizde)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/map-kesan-streets.png" width="256" alt="Sokaklar, 500 m (telsizde)"><br><sub>Sokaklar, 500 m (telsizde)</sub></td>
+</tr>
+<tr><th colspan="3" align="left">Haritada APRS</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/map-aprs.png" width="256" alt="Duyulan istasyonlar"><br><sub>Duyulan istasyonlar</sub></td>
+<td align="center" width="33%"><img src="docs/fork/map-aprs-focus.png" width="256" alt="# ile istasyon seçme"><br><sub><code>#</code> ile istasyon seçme</sub></td>
+<td align="center" width="33%"><img src="docs/fork/map-aprs-station.png" width="256" alt="İstasyon sayfası"><br><sub>İstasyon sayfası</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/map-aprs-icons.png" width="256" alt="Sembole göre ikonlar"><br><sub>Sembole göre ikonlar</sub></td>
+<td align="center" width="33%"><img src="docs/fork/map-set-position.png" width="256" alt="5'e uzun basma: sabit konum"><br><sub>5'e uzun basma: sabit konum</sub></td>
+<td align="center" width="33%"><img src="docs/fork/fixed-altitude.png" width="256" alt="Yükseklikli sabit konum (telsizde)"><br><sub>Yükseklikli sabit konum (telsizde)</sub></td>
+</tr>
+<tr><th colspan="3" align="left">SSTV</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/sstv-waiting.png" width="256" alt="Resim bekleniyor"><br><sub>Resim bekleniyor</sub></td>
+<td align="center" width="33%"><img src="docs/fork/sstv-radio.png" width="256" alt="Alınan resim (telsizde)"><br><sub>Alınan resim (telsizde)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/sstv-saved.png" width="256" alt="Bilgisayara aktarılan resim"><br><sub>Bilgisayara aktarılan resim</sub></td>
+</tr>
+<tr><th colspan="3" align="left">Bant tarayıcı ve saat</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/scope-1.png" width="256" alt="Spektrum ve şelale (telsizde)"><br><sub>Spektrum ve şelale (telsizde)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/scope-2.png" width="256" alt="En güçlü sinyal (telsizde)"><br><sub>En güçlü sinyal (telsizde)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/clock.png" width="256" alt="Saat (telsizde)"><br><sub>Saat (telsizde)</sub></td>
+</tr>
+<tr><th colspan="3" align="left">APRS ayarları</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/aprs-comment.png" width="256" alt="APRS yorumu (telsizde)"><br><sub>APRS yorumu (telsizde)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/aprs-symbol.png" width="256" alt="APRS simgesi (telsizde)"><br><sub>APRS simgesi (telsizde)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/aprs-dmr-destination.png" width="256" alt="DMR hedefi (telsizde)"><br><sub>DMR hedefi (telsizde)</sub></td>
+</tr>
+<tr><th colspan="3" align="left">Menüler</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/menu-main.png" width="256" alt="Ana menü"><br><sub>Ana menü</sub></td>
+<td align="center" width="33%"><img src="docs/fork/menu-tools.png" width="256" alt="Araçlar"><br><sub>Araçlar</sub></td>
+<td align="center" width="33%"><img src="docs/fork/menu-settings.png" width="256" alt="Ayarlar"><br><sub>Ayarlar</sub></td>
+</tr>
+<tr><th colspan="3" align="left">Diğer</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/channel-delete.png" width="256" alt="Kanal silme (telsizde)"><br><sub>Kanal silme (telsizde)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/dual-p25.png" width="256" alt="Çift izlemede P25"><br><sub>Çift izlemede P25</sub></td>
+<td align="center" width="33%"><img src="docs/fork/dual-nxdn.png" width="256" alt="Çift izlemede NXDN"><br><sub>Çift izlemede NXDN</sub></td>
+</tr>
+</table>
 
 ## Kurulum
 
@@ -171,7 +218,8 @@ Yükleme birkaç on saniye sürer; yarıda kesilirse eski paket silinmiş, yenis
 ### 5. Telsizde kullanın
 
 **Araçlar > Harita**: Yukarı/Aşağı veya düğme yakınlaştırır, 2/4/6/8 kaydırır, 5 konumunuza döner, **5'e uzun
-basmak ekranın ortasını sabit konum yapar**, 0 tüm haritayı gösterir. APRS istasyonları için `#`, `OK` ve `7`
+basmak ekranın ortasını sabit konum yapar**, 0 tüm haritayı gösterir. GPS konumu varsa harita siz hareket ettikçe
+konumunuzu ortada tutar; kaydırınca takip durur, 5 yeniden başlatır. APRS istasyonları için `#`, `OK` ve `7`
 (katmanı gizle/göster).
 
 ## Bant tarayıcı
@@ -180,6 +228,18 @@ basmak ekranın ortasını sabit konum yapar**, 0 tüm haritayı gösterir. APRS
 frekansı VFO'da dinler, Geri kapatır. Tarayıcı açıkken telsiz normal dinleme yapmaz (tek alıcı); çıkınca kaldığı
 yerden devam eder. PTT'ye basmak tarayıcıyı kapatır ve kanalda gönderim yapar. Gerçek bir SDR değildir: alıcı
 frekanstan frekansa atlayıp sinyal gücünü ölçer (nokta başına 4 ms).
+
+## SSTV alma
+
+**Araçlar > SSTV**: Telsizi bir FM kanalına (ya da VFO'da bir FM frekansına) alın ve ekranı açık bırakın. Resim
+geldiğinde mod adı ve ilerleme yüzdesiyle satır satır çizilir; son resim ekranda kalır, 0 siler. Resim telsizin
+belleğinde tutulur ve kapatınca ya da yeni resim gelince silinir.
+
+- **Uydu (ISS):** Araçlar > Uydu'da uyduyu seçip 5'e basın. SSTV ekranı takip açıkken açılır ve Doppler kaymasını
+  ekranda gösterir.
+- **Bilgisayara aktarma:** Telsiz USB'ye bağlıyken `python3 tools/rfsstv.py save resim.png --scale 4` son resmi PNG
+  olarak kaydeder; `python3 tools/rfsstv.py watch klasor/` her yeni resmi kendiliğinden kaydeder.
+- **Deneme:** `python3 tools/sstvgen.py --image resim.png --mode martin1 test.wav` bir resimden SSTV sesi üretir.
 
 ## GPS'siz uydu takibi
 

@@ -5,47 +5,94 @@
 **English** · [Türkçe](README.tr.md)
 
 **RadioFoundry-TR is based on [RadioFoundry](https://github.com/RadioFoundry/RadioFoundry).** It adds a Turkish UI,
-an OpenStreetMap-style map with APRS stations on it, a band scope (spectrum and waterfall) and menu icons. Developed
+an OpenStreetMap-style map with APRS stations on it, a band scope (spectrum and waterfall), color SSTV receive and menu icons. Developed
 and tested on the Baofeng DM-1701. Maintainer: **Furkan Esmeyar TA1XF**. This is not an official RadioFoundry
 release: report problems in this repository's **Issues**. The features are also offered to RadioFoundry upstream.
 
-| Map on the radio | Band scope on the radio |
-|---|---|
-| ![Map](docs/fork/radio-map.png) | ![Scope](docs/fork/radio-scope.png) |
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/map-kesan-1km.png" width="256" alt="Map (on the radio)"><br><sub>Map (on the radio)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/sstv-radio.png" width="256" alt="SSTV picture (on the radio)"><br><sub>SSTV picture (on the radio)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/scope-1.png" width="256" alt="Band scope (on the radio)"><br><sub>Band scope (on the radio)</sub></td>
+</tr>
+</table>
 
-| APRS stations on the map | APRS symbol icons |
-|---|---|
-| ![APRS on the map](docs/fork/sim-map-aprs.png) | ![APRS icons](docs/fork/sim-aprs-icons.png) |
-| ![Menu icons](docs/fork/sim-menu-icons.png) | ![Keşan map](docs/fork/sim-map-kesan.png) |
-
-| Clock (on the radio) | Fixed position with altitude (on the radio) |
-|---|---|
-| ![Clock](docs/fork/radio-clock.png) | ![Fixed position](docs/fork/radio-fixed-altitude.png) |
-| **APRS comment** (on the radio) | **Delete channel** (on the radio) |
-| ![APRS comment](docs/fork/radio-aprs-comment.png) | ![Delete channel](docs/fork/radio-channel-delete.png) |
-| **APRS symbol** (on the radio) | **DMR destination** (on the radio) |
-| ![APRS symbol](docs/fork/radio-aprs-symbol.png) | ![DMR destination](docs/fork/radio-aprs-dmr-destination.png) |
+All screenshots are under [Screenshots](#screenshots).
 
 | Feature | What it does | Spec |
 |---|---|---|
-| **Turkish UI** | All 1,173 strings; Ğ ğ İ ı Ş ş drawn in every font size from the fonts' own glyphs (ISO 8859-9) | [translating.md](docs/dev/translating.md) |
+| **Turkish UI** | All 1,267 strings; Ğ ğ İ ı Ş ş drawn in every font size from the fonts' own glyphs (ISO 8859-9) | [translating.md](docs/dev/translating.md) |
 | **Map** (Tools > Map) | Your region's map from a loadable pack: roads, streets, water, parks, coasts, borders, place names in OSM colors; zoom, pan, scale bar | [map.md](docs/spec/map.md) |
+| **Map follows you** | With GPS, the map keeps your moving position in view. Panning stops following, 5 starts it again | [map.md](docs/spec/map.md) |
 | **Set position on the map** | **Long-press 5**: the map's center becomes the fixed position (handy without GPS) | [map.md](docs/spec/map.md) |
 | **APRS on the map** | Heard stations as icons by symbol (car, truck, house, digipeater, iGate, weather...); `#` steps through them, OK opens one | [map.md](docs/spec/map.md) |
+| **SSTV receive** (Tools > SSTV) | Shows Robot 36/72, Martin M1/M2, Scottie S1/S2/DX and PD 50/90/120/180 pictures in color on any FM channel. On a satellite page, 5 opens it with Doppler tracking for the ISS and other satellites. `tools/rfsstv.py save picture.png` saves the last picture on a PC | [sstv.md](docs/spec/sstv.md) |
 | **Band scope** (Tools > Scope) | 100 kHz–10 MHz spectrum and a flowing waterfall; 5 centers the strongest signal, OK listens to it. Runs only while open | [scope.md](docs/spec/scope.md) |
 | **Clock** (Settings > Location > Clock) | UTC kept by the radio's real-time clock (kept while off on the DM-1701), set with `tools/rfclock.py set` or by hand; time zone and local time. Satellite passes work without GPS (also set the fixed position's new **Altitude**) | [clock.md](docs/spec/clock.md) |
 | **Delete channel, APRS comment, symbol and DMR destination** | Delete a channel from the radio (a zone's channel actions, 7), type the APRS comment, pick the APRS symbol from 14 with icons and type the DMR APRS destination ID (Settings > APRS > Comment, Symbol, DMR destination) | [ui.md](docs/spec/ui.md), [aprs.md](docs/spec/aprs.md) |
 | **Menu icons** | 8x8 icons in the main menu, Tools and Settings | [ui.md](docs/spec/ui.md) |
 | **P25/NXDN in dual watch** | The caller and talkgroup on each panel | [radio-features.md](docs/spec/radio-features.md) |
 
-Each feature is a build switch (`CONFIG_LANG_TR`, `CONFIG_MAP`, `CONFIG_SCOPE`); the DM-1701 build has all of them on
-and starts in Turkish.
+Each feature is a build switch (`CONFIG_LANG_TR`, `CONFIG_MAP`, `CONFIG_SCOPE`, `CONFIG_SSTV`); the DM-1701 build has all
+of them on and starts in Turkish. To make room, the DM-1701 build turns DMR trunking (`CONFIG_DMR_TRUNK`) off.
 
 **Install:** take `rfoundry_dm1701.bin` from **Releases** (or `make BOARD=dm1701`) and flash it with
 `rfoundry flash rfoundry_dm1701.bin --board dm1701 --stock "DM-1701(CSV)-V02.06.bin"`
 ([installing](docs/user/02-installing.md)). **Don't press "Update Firmware"** in the RadioFoundry web installer or
 Codeplug Editor: it installs official RadioFoundry over this build (your codeplug stays). Editing channels with the
 Codeplug Editor is fine.
+
+### Screenshots
+
+<table>
+<tr><th colspan="3" align="left">Map</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/map-kesan-5km.png" width="256" alt="Keşan, 5 km scale"><br><sub>Keşan, 5 km scale</sub></td>
+<td align="center" width="33%"><img src="docs/fork/map-kesan-1km.png" width="256" alt="Keşan, 1 km (on the radio)"><br><sub>Keşan, 1 km (on the radio)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/map-kesan-streets.png" width="256" alt="Streets, 500 m (on the radio)"><br><sub>Streets, 500 m (on the radio)</sub></td>
+</tr>
+<tr><th colspan="3" align="left">APRS on the map</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/map-aprs.png" width="256" alt="Heard stations"><br><sub>Heard stations</sub></td>
+<td align="center" width="33%"><img src="docs/fork/map-aprs-focus.png" width="256" alt="# picks a station"><br><sub><code>#</code> picks a station</sub></td>
+<td align="center" width="33%"><img src="docs/fork/map-aprs-station.png" width="256" alt="Station page"><br><sub>Station page</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/map-aprs-icons.png" width="256" alt="Icons by symbol"><br><sub>Icons by symbol</sub></td>
+<td align="center" width="33%"><img src="docs/fork/map-set-position.png" width="256" alt="Long 5 sets the fixed position"><br><sub>Long 5 sets the fixed position</sub></td>
+<td align="center" width="33%"><img src="docs/fork/fixed-altitude.png" width="256" alt="Fixed position with altitude (on the radio)"><br><sub>Fixed position with altitude (on the radio)</sub></td>
+</tr>
+<tr><th colspan="3" align="left">SSTV</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/sstv-waiting.png" width="256" alt="Waiting for a picture"><br><sub>Waiting for a picture</sub></td>
+<td align="center" width="33%"><img src="docs/fork/sstv-radio.png" width="256" alt="A received picture (on the radio)"><br><sub>A received picture (on the radio)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/sstv-saved.png" width="256" alt="The same picture saved on a PC"><br><sub>The same picture saved on a PC</sub></td>
+</tr>
+<tr><th colspan="3" align="left">Band scope and clock</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/scope-1.png" width="256" alt="Spectrum and waterfall (on the radio)"><br><sub>Spectrum and waterfall (on the radio)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/scope-2.png" width="256" alt="Strongest signal (on the radio)"><br><sub>Strongest signal (on the radio)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/clock.png" width="256" alt="Clock (on the radio)"><br><sub>Clock (on the radio)</sub></td>
+</tr>
+<tr><th colspan="3" align="left">APRS settings</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/aprs-comment.png" width="256" alt="APRS comment (on the radio)"><br><sub>APRS comment (on the radio)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/aprs-symbol.png" width="256" alt="APRS symbol (on the radio)"><br><sub>APRS symbol (on the radio)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/aprs-dmr-destination.png" width="256" alt="DMR destination (on the radio)"><br><sub>DMR destination (on the radio)</sub></td>
+</tr>
+<tr><th colspan="3" align="left">Menus</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/menu-main.png" width="256" alt="Main menu"><br><sub>Main menu</sub></td>
+<td align="center" width="33%"><img src="docs/fork/menu-tools.png" width="256" alt="Tools"><br><sub>Tools</sub></td>
+<td align="center" width="33%"><img src="docs/fork/menu-settings.png" width="256" alt="Settings"><br><sub>Settings</sub></td>
+</tr>
+<tr><th colspan="3" align="left">Other</th></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/fork/channel-delete.png" width="256" alt="Delete channel (on the radio)"><br><sub>Delete channel (on the radio)</sub></td>
+<td align="center" width="33%"><img src="docs/fork/dual-p25.png" width="256" alt="P25 in dual watch"><br><sub>P25 in dual watch</sub></td>
+<td align="center" width="33%"><img src="docs/fork/dual-nxdn.png" width="256" alt="NXDN in dual watch"><br><sub>NXDN in dual watch</sub></td>
+</tr>
+</table>
 
 ### Add your region's map
 
