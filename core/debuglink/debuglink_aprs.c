@@ -14,6 +14,9 @@
 #include "aprs/aprs.h"
 #include "board.h"
 #include "aprs/aprs_beacon.h"
+#if CONFIG_SSTV
+#include "sstv/sstv.h"
+#endif
 
 static const char *word(uint8_t v, const char *const *names, uint8_t n)
 {
@@ -87,6 +90,16 @@ void debuglink_view_aprs(uint8_t part, dl_text_t *t)
 		board.afsk->rx_stats(&src_blocks, &src_lost);
 	}
 	dl_text(t, "aprs.rx_src_blocks=%u\naprs.rx_src_lost=%u\n", (unsigned)src_blocks, (unsigned)src_lost);
+#if CONFIG_SSTV
+	// Tools > SSTV, which listens through this receive path (docs/spec/sstv.md 7)
+	sstv_status_t ss;
+	sstv_status(&ss);
+	dl_text(t, "sstv.listening=%u\nsstv.state=%s\nsstv.mode=%s\nsstv.rows=%u\nsstv.serial=%u\nsstv.vis_bad=%u\n"
+		"sstv.slant_ppm=%d\n", sstv_listening() ? 1u : 0u,
+		ss.state == SSTV_RX ? "rx" : ss.state == SSTV_DONE ? "done" : "idle",
+		ss.mode < SSTV_MODES ? sstv_mode_name(ss.mode) : "none", ss.rows, (unsigned)ss.serial,
+		(unsigned)ss.vis_bad, ss.slant_ppm);
+#endif
 	aprs_msg_t m;	// the newest message received (the inbox is small: its count stops at full)
 	if (aprs_msg_peek(0, &m)) {
 		dl_text_kv_str(t, "aprs.msg_from", m.from);

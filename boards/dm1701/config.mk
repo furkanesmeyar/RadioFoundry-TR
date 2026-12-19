@@ -15,6 +15,8 @@ CONFIG_MAP ?= y
 CONFIG_SCOPE ?= y
 # Fork: the clock (STM32 RTC, docs/spec/clock.md)
 CONFIG_CLOCK ?= y
+# Fork: Tools > SSTV, pictures received over FM (docs/spec/sstv.md)
+CONFIG_SSTV ?= $(CONFIG_APRS_RX)
 # Fork: DMR trunking (Capacity Plus, Tier III; about 39 KB) off, for room: business trunked systems, not the amateur
 # repeaters and talkgroups. With it the app region holds the clock, the map, the scope and YSF together
 CONFIG_DMR_TRUNK ?= n

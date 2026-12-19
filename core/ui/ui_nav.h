@@ -50,6 +50,7 @@ typedef enum {
 	SCR_ROOMS, SCR_ROOM_LIST,	// Rooms (CONFIG_YSF, ui_rooms.c): the node and room; a page of rooms
 	SCR_MAP,			// Tools > Map (CONFIG_MAP): the map pack around our position
 	SCR_SCOPE,			// Tools > Scope (CONFIG_SCOPE): the band scope's spectrum and waterfall
+	SCR_SSTV,			// Tools > SSTV (CONFIG_SSTV): the SSTV picture coming in, or the last one
 	SCR_CLOCK,			// Settings > Location > Clock (CONFIG_CLOCK): date, time, time zone
 	SCR_APRS_SYMBOL,		// Settings > APRS > Symbol: the symbol picker
 	SCR_CHDEL,			// a zone channel's Delete channel: the question (CONFIG_ZONE_EDIT)
@@ -128,7 +129,7 @@ typedef struct {
 	bool (*key)(const input_event_t *ev);		// screen keys before the list's own (true: used)
 	void (*draw)(void);				// own drawing instead of the list
 	void (*enter)(void);				// on push
-#if CONFIG_BACKLIGHT_TEST || CONFIG_SATELLITE_TLE || CONFIG_SCOPE
+#if CONFIG_BACKLIGHT_TEST || CONFIG_SATELLITE_TLE || CONFIG_SCOPE || CONFIG_SSTV
 	void (*leave)(void);				// on leaving the stack (BACK, Home, replaced)
 #endif
 	const ui_filter_def_t *filter;			// SF_FILTER: the rows before filtering (NULL: not a filtered list)
@@ -179,6 +180,9 @@ void ui_map_show(const char *call);		// Tools > Map on a heard station, picked (
 #endif
 #if CONFIG_SCOPE
 bool ui_scope_busy(void);			// the band scope runs: its screen redraws at the fast rate (ui_scope.c)
+#endif
+#if CONFIG_SSTV
+bool ui_sstv_busy(void);			// a picture comes in: its screen redraws at the fast rate (ui_sstv.c)
 #endif
 #if CONFIG_CONTACT_EDIT
 // The contact editor on a new contact for t: its ID, type and name (a talkgroup or ID as its name when it has none)

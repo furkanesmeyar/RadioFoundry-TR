@@ -1158,7 +1158,7 @@ msgctxt "APRS_TITLE_HEARD"
 msgid "Heard"
 msgstr "Entendu"
 
-#: core/ui/ui_aprs.c core/ui/ui_map.c core/ui/ui_menus.c core/ui/ui_screens.c
+#: core/ui/ui_aprs.c core/ui/ui_map.c core/ui/ui_menus.c core/ui/ui_screens.c core/ui/ui_sstv.c
 msgctxt "HINT_BACK"
 msgid "Back"
 msgstr "Retour"
@@ -3878,6 +3878,11 @@ msgctxt "WX_TITLE"
 msgid "Rooms"
 msgstr "Salons"
 
+#: core/ui/ui_menus.c core/ui/ui_sstv.c
+msgctxt "SSTV_TITLE"
+msgid "SSTV"
+msgstr "SSTV"
+
 #: core/ui/ui_menus.c core/ui/ui_scope.c
 msgctxt "SCOPE_TITLE"
 msgid "Scope"
@@ -5063,7 +5068,7 @@ msgctxt "TLE_UPDATE_QUEUED"
 msgid "TLE update queued"
 msgstr "Mise à jour TLE en attente"
 
-#: core/ui/ui_satellite.c
+#: core/ui/ui_satellite.c core/ui/ui_sstv.c
 msgctxt "SATELLITE_UNAVAILABLE_4"
 msgid "Satellite unavailable"
 msgstr "Satellite indisponible"
@@ -5088,7 +5093,7 @@ msgctxt "VISIBLE_2"
 msgid "Visible"
 msgstr "Visible"
 
-#: core/ui/ui_satellite.c
+#: core/ui/ui_satellite.c core/ui/ui_sstv.c
 msgctxt "BELOW_HORIZON_2"
 msgid "Below horizon"
 msgstr "Sous l'horizon"
@@ -5167,6 +5172,16 @@ msgstr "Calcul en cours"
 msgctxt "SATELLITE_STATE_BEYOND_FORECAST"
 msgid "Beyond forecast"
 msgstr "Hors prévision"
+
+#: core/ui/ui_satellite.c
+msgctxt "SATELLITE_HINT_SSTV_ARM"
+msgid "Up Down satellite  OK track  Hold OK arm  5 SSTV  # TLE  Back"
+msgstr "Haut Bas satellite  OK suiv.  Maintenir OK armer  5 SSTV  # TLE  Retour"
+
+#: core/ui/ui_satellite.c
+msgctxt "SATELLITE_HINT_SSTV"
+msgid "Up Down satellite  OK track  5 SSTV  # TLE  Back"
+msgstr "Haut Bas satellite  OK suiv.  5 SSTV  # TLE  Retour"
 
 #: core/ui/ui_satellite.c
 msgctxt "UP_DOWN_SATELLITE_OK_TRACK"
@@ -6222,6 +6237,26 @@ msgstr "Ce firmware vise peut-être une autre version de cette radio"
 msgctxt "DIAG_HINT"
 msgid "* more  Back"
 msgstr "* plus  Retour"
+
+#: core/ui/ui_sstv.c
+msgctxt "SSTV_TOAST_CLEARED"
+msgid "Picture cleared"
+msgstr "Image effacée"
+
+#: core/ui/ui_sstv.c
+msgctxt "SSTV_BODY_WAITING"
+msgid "Waiting for a picture"
+msgstr "En attente d'une image"
+
+#: core/ui/ui_sstv.c
+msgctxt "SSTV_BODY_NEEDS_FM"
+msgid "Select an FM channel"
+msgstr "Choisissez un canal FM"
+
+#: core/ui/ui_sstv.c
+msgctxt "SSTV_BODY_MODES"
+msgid "Robot, Martin, Scottie, PD"
+msgstr "Robot, Martin, Scottie, PD"
 
 #: core/ui/ui_svc_storage.c
 msgctxt "STORE_ERR_CODEPLUG_WRITE"

@@ -201,6 +201,10 @@
 #ifndef CONFIG_SCOPE
 #define CONFIG_SCOPE			0
 #endif
+// Tools > SSTV (docs/spec/sstv.md): SSTV pictures received over FM, core/sstv and core/ui/ui_sstv.c
+#ifndef CONFIG_SSTV
+#define CONFIG_SSTV			0
+#endif
 // Tools > Map (docs/spec/map.md): the map pack screen; core/map reads the pack, core/ui/map_draw.c draws it
 #ifndef CONFIG_MAP
 #define CONFIG_MAP			0

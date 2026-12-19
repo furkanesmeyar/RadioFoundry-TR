@@ -618,6 +618,11 @@ switch = "SCOPE"
 spec = "docs/spec/scope.md"
 source = ["core/radio/scope.c", "core/ui/ui_scope.c"]
 
+[feature.sstv]
+switch = "SSTV"
+spec = "docs/spec/sstv.md"
+source = ["core/sstv", "core/ui/ui_sstv.c"]
+
 [feature.clock]
 switch = "CLOCK"
 spec = "docs/spec/clock.md"

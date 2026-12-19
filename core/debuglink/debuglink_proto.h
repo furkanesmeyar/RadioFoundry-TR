@@ -47,6 +47,13 @@ enum {
 	// Fork-only commands (RadioFoundry-TR) sit at 0x70 and up, away from upstream's next numbers
 	DL_CMD_MAP		= 0x70,	// Tools > Map's pack: info, write, erase (debuglink_map.c; CONFIG_MAP, docs/spec/map.md 6)
 	DL_CMD_CLOCK		= 0x71,	// the clock: read, set (debuglink_clock.c; CONFIG_CLOCK, docs/spec/clock.md 4)
+	DL_CMD_SSTV		= 0x72,	// Tools > SSTV's picture: state, pixels (debuglink_sstv.c; CONFIG_SSTV, docs/spec/sstv.md 7)
+};
+
+// DL_CMD_SSTV operations (first payload byte; docs/spec/sstv.md 7). Little endian
+enum {
+	DL_SSTV_OP_INFO = 0,	// -> state u8, mode u8, rows u16, serial u32, width u16, height u16, listening u8, vis_bad u32
+	DL_SSTV_OP_READ = 1,	// first pixel u32, count u16 -> serial u32, RGB a pixel
 };
 
 // DL_CMD_CLOCK operations (first payload byte; docs/spec/clock.md 4). Little endian

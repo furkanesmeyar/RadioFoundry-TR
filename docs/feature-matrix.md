@@ -170,6 +170,7 @@ is `tools/bringup.py list --radio <id>`.
 | `lang_default_fr` | off | off | off | off | off | off | off | off | off | off | off |
 | `lang_default_tr` | off | not recorded | off | off | off | off | off | off | off | off | off |
 | `scope` | off | not recorded | off | off | off | off | off | off | off | off | off |
+| `sstv` | off | not recorded | off | off | off | off | off | off | off | off | off |
 | `clock` | off | not recorded | off | off | off | off | off | off | off | off | off |
 | `map` | off | not recorded | off | off | off | off | off | off | off | off | off |
 | `lang_default_zh` | off | off | ✕ | ✕ | ✕ | off | off | off | off | ✕ | off |
@@ -279,6 +280,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | `MAP` | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | `SCOPE` | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | `CLOCK` | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| `SSTV` | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | `UI_COLOR` | ● | ● | ✕ | ● | ● | ● | ✕ | ● | ● | ✕ | ● |
 | `UI_SETTINGS` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ✕ | ● |
 | `SCAN` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |

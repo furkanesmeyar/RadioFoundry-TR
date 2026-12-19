@@ -13,11 +13,15 @@
 #include "board.h"
 #if CONFIG_APRS_RX
 #include "usbaudio/audio_mux.h"
+#if CONFIG_SSTV
+#include "sstv/sstv.h"
+#endif
 #endif
 #include "settings/settings.h"
 
 #define TAIL_FLAGS	3
 #define MIN_FLAGS	8
+#define SSTV_GAP_MS	60u		// SSTV: no audio for this long is a gap in it (sstv_rx_gap)
 #define RX_SPAN		160u		// mux samples demodulated before they are released (20 ms at 8 kHz)
 #define RF_TRIES	3		// a frame given up after this many failed transmissions
 #define RF_RETRY_MS	15000u		// after a failed transmission
@@ -1053,8 +1057,17 @@ void aprs_ax25_rx_service(const aprs_radio_t *r, uint32_t now_ms)
 {
 	const hal_afsk_t *h = board.afsk;
 	bool own = rx_by_board();
-	bool want = aprs_s.cfg.rx_on && r->fm_rx && r->rx_hz != 0 && r->rx_hz == aprs_cfg_freq(&aprs_s.cfg) &&
+	bool want_aprs = aprs_s.cfg.rx_on && r->fm_rx && r->rx_hz != 0 && r->rx_hz == aprs_cfg_freq(&aprs_s.cfg) &&
 		    (own || rx_by_stream());
+	// Tools > SSTV takes the same audio on any FM channel while its screen is open (docs/spec/sstv.md 2)
+#if CONFIG_SSTV
+	static bool sstv_on;
+	static uint32_t sstv_heard_ms;
+	bool want_sstv = sstv_listening() && r->fm_rx && r->rx_hz != 0 && (own || rx_by_stream());
+#else
+	const bool want_sstv = false;
+#endif
+	bool want = want_aprs || want_sstv;
 	// The wait only after a refusal: an old rx_retry_ms compared 24.8 days later would read as in the future
 	if (want && !aprs_s.rx_running && (!aprs_s.rx_retry_wait || (int32_t)(now_ms - aprs_s.rx_retry_ms) >= 0)) {
 		aprs_s.rx_peak = 0;
@@ -1079,11 +1092,27 @@ void aprs_ax25_rx_service(const aprs_radio_t *r, uint32_t now_ms)
 	if (!want) {
 		aprs_s.rx_retry_wait = false;	// a refusal's wait is for the try it followed, not a later one
 	}
+#if CONFIG_SSTV
+	uint32_t rate = own ? h->rx_rate_hz : 8000u;
+	if (want_sstv && aprs_s.rx_running && !sstv_on) {
+		sstv_rx_start(rate);
+		sstv_heard_ms = now_ms;
+	}
+	sstv_on = want_sstv && aprs_s.rx_running;
+	uint32_t sstv_got = 0;
+#endif
 	if (aprs_s.rx_running && own) {
 		int16_t buf[64];	// 8 ms at 8 kHz; the mux's audio is read in place
 		uint16_t k;
 		while ((k = h->rx_read(buf, (uint16_t)(sizeof(buf) / sizeof(buf[0])))) != 0) {
-			aprs_rx_audio(buf, k, now_ms);
+			if (want_aprs)
+				aprs_rx_audio(buf, k, now_ms);
+#if CONFIG_SSTV
+			if (sstv_on) {
+				sstv_rx_feed(buf, k);
+				sstv_got += k;
+			}
+#endif
 		}
 	}
 #if RFOUNDRY_APRS_TAP
@@ -1092,9 +1121,25 @@ void aprs_ax25_rx_service(const aprs_radio_t *r, uint32_t now_ms)
 		uint32_t k;
 		while ((k = audio_mux_aprs_peek(&pcm)) != 0) {
 			k = k < RX_SPAN ? k : RX_SPAN;	// the writer gets the space back a span at a time, as before
-			aprs_rx_audio(pcm, k, now_ms);
+			if (want_aprs)
+				aprs_rx_audio(pcm, k, now_ms);
+#if CONFIG_SSTV
+			if (sstv_on) {
+				sstv_rx_feed(pcm, k);
+				sstv_got += k;
+			}
+#endif
 			audio_mux_aprs_consume(k);
 		}
+	}
+#endif
+#if CONFIG_SSTV
+	// A squelch-gated stream stops while the squelch is closed: the picture's clock runs on through the silence
+	if (sstv_on && sstv_got > 0) {
+		sstv_heard_ms = now_ms;
+	} else if (sstv_on && now_ms - sstv_heard_ms >= SSTV_GAP_MS) {
+		sstv_rx_gap((now_ms - sstv_heard_ms) * (rate / 1000u));
+		sstv_heard_ms = now_ms;
 	}
 #endif
 }

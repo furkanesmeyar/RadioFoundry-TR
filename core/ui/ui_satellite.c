@@ -663,8 +663,14 @@ static void satellite_draw(void)
 	}
 	bool arm_active = have_record && (pass_record.flags & SATELLITE_RECORD_NEEDS_ARM) && satellite.tracking.tracking &&
 		satellite.tracking.index == selected;
+#if CONFIG_SSTV
+	ui_draw_bottom(&ui_st, arm_active ?
+		TR(SATELLITE_HINT_SSTV_ARM, "Up Down satellite  OK track  Hold OK arm  5 SSTV  # TLE  Back") :
+		TR(SATELLITE_HINT_SSTV, "Up Down satellite  OK track  5 SSTV  # TLE  Back"));
+#else
 	ui_draw_bottom(&ui_st, arm_active ? TR(UP_DOWN_SATELLITE_OK_TRACK, "Up Down satellite  OK track  Hold OK arm  # TLE  Back") :
 		TR(UP_DOWN_SATELLITE_OK_TRACK_2, "Up Down satellite  OK track  # TLE  Back"));
+#endif
 	ui_draw_banner(&ui_st);
 }
 
@@ -691,6 +697,13 @@ static bool satellite_key(const input_event_t *ev)
 		else if (ev->gesture == GESTURE_PRESS && ev->action == ACT_CONTEXT) {
 			satellite_edit();
 			return true;
+#if CONFIG_SSTV
+		} else if (ev->gesture == GESTURE_PRESS && ev->action == ACT_DIGIT_5) {
+			// Tools > SSTV over this screen: tracking goes on under it, so the downlink stays Doppler corrected
+			// while a picture comes in (docs/spec/sstv.md 2.1)
+			ui_push(SCR_SSTV, 0);
+			return true;
+#endif
 		} else if (ev->gesture == GESTURE_PRESS && ev->action == ACT_SELECT) {
 			radio_satellite_view_t satellite = {0};
 			ui_svc_satellite_view(&satellite);

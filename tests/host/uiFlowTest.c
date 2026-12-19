@@ -90,6 +90,11 @@ static const flow_t flows[] = {
 	  "screen=home sattracking=0", 1, false },
 	{ "Satellite tracking survives quick settings", "ok 6 9 ok", "quick back",
 	  "screen=satellite sattracking=1", 2, false },
+#if CONFIG_SSTV
+	// 5 opens Tools > SSTV over the page: tracking goes on under it (docs/spec/sstv.md 2.1)
+	{ "Satellite 5 opens SSTV with tracking on", "ok 6 9 ok", "5", "screen=sstv sattracking=1 shows=ISS", 1, false },
+	{ "SSTV Back returns to the tracked satellite", "ok 6 9 ok 5", "back", "screen=satellite sattracking=1", 1, false },
+#endif
 	{ "Satellite tracking stops after it was already stopped", "ok 6 9 ok ok", "back",
 	  "screen=satellite-passes sattracking=0 toast=none", 1, false },
 	{ "Satellite stop failure is reported", "ok 6 9 ok satstopfail", "back",
@@ -1309,6 +1314,17 @@ static const flow_t flows[] = {
 	{ "G GPS signal page", "ok 6 2", "3", "shows=9_of_14_in_the_fix", 1, false },
 	{ "G GPS grid page", "ok 6 2", "4", "shows=FN42li", 1, false },
 	{ "G GPS pages wrap", "ok 6 2", "up down", "shows=Status", 2, false },
+	// Tools > SSTV (CONFIG_SSTV, ui_sstv.c): before the map, without a number; the audio is tools/sstvgen.py's test card
+	{ "SS sstv opens and waits", "dlvfo:145500000", "ok 6 up up up ok", "screen=sstv shows=Waiting_for_a_picture", 6,
+	  false },
+	{ "SS sstv asks for FM", "", "ok 6 up up up ok", "screen=sstv shows=Select_an_FM_channel", 6, false },
+	{ "SS sstv shows a picture", "ok 6 up up up ok", "sstvwav:out/sstv_robot36.wav", "screen=sstv shows=Robot_36", 0,
+	  false },
+	{ "SS sstv shows a picture coming in", "ok 6 up up up ok", "sstvwav:out/sstv_half.wav", "screen=sstv shows=Robot_36_4",
+	  0, false },
+	{ "SS sstv 0 clears the picture", "dlvfo:145500000 ok 6 up up up ok sstvwav:out/sstv_robot36.wav", "0",
+	  "screen=sstv toast=Picture_cleared shows=Waiting_for_a_picture", 1, false },
+	{ "SS sstv Back leaves", "ok 6 up up up ok", "back", "screen=tools", 1, false },
 	// Tools > Map (CONFIG_MAP, ui_map.c): the last tool, without a number; the pack is tests/data/map's (make builds it)
 	{ "M map opens on our position", "mappack:out/map_test.rfmap gpsat:39.93,32.85", "ok 6 up up ok",
 	  "screen=map shows=(c)OSM shows=Test", 5, false },

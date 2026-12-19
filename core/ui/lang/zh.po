@@ -1160,7 +1160,7 @@ msgctxt "APRS_TITLE_HEARD"
 msgid "Heard"
 msgstr "收到"
 
-#: core/ui/ui_aprs.c core/ui/ui_map.c core/ui/ui_menus.c core/ui/ui_screens.c
+#: core/ui/ui_aprs.c core/ui/ui_map.c core/ui/ui_menus.c core/ui/ui_screens.c core/ui/ui_sstv.c
 msgctxt "HINT_BACK"
 msgid "Back"
 msgstr "返回"
@@ -3880,6 +3880,11 @@ msgctxt "WX_TITLE"
 msgid "Rooms"
 msgstr "房间"
 
+#: core/ui/ui_menus.c core/ui/ui_sstv.c
+msgctxt "SSTV_TITLE"
+msgid "SSTV"
+msgstr "SSTV"
+
 #: core/ui/ui_menus.c core/ui/ui_scope.c
 msgctxt "SCOPE_TITLE"
 msgid "Scope"
@@ -5065,7 +5070,7 @@ msgctxt "TLE_UPDATE_QUEUED"
 msgid "TLE update queued"
 msgstr "TLE 更新已排队"
 
-#: core/ui/ui_satellite.c
+#: core/ui/ui_satellite.c core/ui/ui_sstv.c
 msgctxt "SATELLITE_UNAVAILABLE_4"
 msgid "Satellite unavailable"
 msgstr "卫星不可用"
@@ -5090,7 +5095,7 @@ msgctxt "VISIBLE_2"
 msgid "Visible"
 msgstr "可见"
 
-#: core/ui/ui_satellite.c
+#: core/ui/ui_satellite.c core/ui/ui_sstv.c
 msgctxt "BELOW_HORIZON_2"
 msgid "Below horizon"
 msgstr "地平线下"
@@ -5169,6 +5174,16 @@ msgstr "计算中"
 msgctxt "SATELLITE_STATE_BEYOND_FORECAST"
 msgid "Beyond forecast"
 msgstr "超出预报"
+
+#: core/ui/ui_satellite.c
+msgctxt "SATELLITE_HINT_SSTV_ARM"
+msgid "Up Down satellite  OK track  Hold OK arm  5 SSTV  # TLE  Back"
+msgstr "上下选择卫星  OK track  长按 OK 启动  5 SSTV  # TLE  返回"
+
+#: core/ui/ui_satellite.c
+msgctxt "SATELLITE_HINT_SSTV"
+msgid "Up Down satellite  OK track  5 SSTV  # TLE  Back"
+msgstr "返回 上下选择卫星  OK track  5 SSTV  # TLE"
 
 #: core/ui/ui_satellite.c
 msgctxt "UP_DOWN_SATELLITE_OK_TRACK"
@@ -6224,6 +6239,26 @@ msgstr "此固件可能用于本电台的其他版本"
 msgctxt "DIAG_HINT"
 msgid "* more  Back"
 msgstr "* 更多  返回"
+
+#: core/ui/ui_sstv.c
+msgctxt "SSTV_TOAST_CLEARED"
+msgid "Picture cleared"
+msgstr "SSTV已清除"
+
+#: core/ui/ui_sstv.c
+msgctxt "SSTV_BODY_WAITING"
+msgid "Waiting for a picture"
+msgstr "等待SSTV信号"
+
+#: core/ui/ui_sstv.c
+msgctxt "SSTV_BODY_NEEDS_FM"
+msgid "Select an FM channel"
+msgstr "请选择FM信道"
+
+#: core/ui/ui_sstv.c
+msgctxt "SSTV_BODY_MODES"
+msgid "Robot, Martin, Scottie, PD"
+msgstr "Robot, Martin, Scottie, PD"
 
 #: core/ui/ui_svc_storage.c
 msgctxt "STORE_ERR_CODEPLUG_WRITE"

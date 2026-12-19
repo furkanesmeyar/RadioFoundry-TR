@@ -99,6 +99,9 @@
 #if CONFIG_CLOCK
 #include "clock/clock.h"
 #endif
+#if CONFIG_SSTV
+#include "sstv/sstv.h"
+#endif
 #include "radio/scope.h"
 #include "input/input.h"
 #include "hostlink/hostlink.h"
@@ -4316,6 +4319,52 @@ static bool run_token(char *t, char *err, size_t len)
 		}
 		return true;
 	}
+#if CONFIG_SSTV
+	// sstvwav:<file>: SSTV audio (16-bit mono WAV, 8-16 kHz) heard on the channel, as the radio task feeds it to the
+	// decoder while Tools > SSTV is open (tools/sstvgen.py makes it); a partial file leaves a picture coming in
+	if (strcmp(t, "sstvwav") == 0 && arg != NULL) {
+		FILE *f = fopen(arg, "rb");
+		if (f == NULL) {
+			snprintf(err, len, "can't read %s", arg);
+			return false;
+		}
+		uint8_t h[12];
+		uint32_t rate = 0;
+		bool ok = fread(h, 1, 12, f) == 12 && memcmp(h, "RIFF", 4) == 0 && memcmp(h + 8, "WAVE", 4) == 0;
+		while (ok) {
+			uint8_t c[8];
+			if (fread(c, 1, 8, f) != 8) {
+				ok = false;
+				break;
+			}
+			uint32_t n = (uint32_t)c[4] | (uint32_t)c[5] << 8 | (uint32_t)c[6] << 16 | (uint32_t)c[7] << 24;
+			if (memcmp(c, "fmt ", 4) == 0) {
+				uint8_t fm[16];
+				ok = n >= 16 && fread(fm, 1, 16, f) == 16 && fm[0] == 1 && fm[2] == 1 && fm[14] == 16;
+				rate = (uint32_t)fm[4] | (uint32_t)fm[5] << 8 | (uint32_t)fm[6] << 16;
+				if (ok && n > 16)
+					fseek(f, (long)(n - 16), SEEK_CUR);
+			} else if (memcmp(c, "data", 4) == 0) {
+				break;
+			} else {
+				fseek(f, (long)n, SEEK_CUR);
+			}
+		}
+		if (!ok || rate == 0) {
+			fclose(f);
+			snprintf(err, len, "%s: not a 16-bit mono PCM WAV", arg);
+			return false;
+		}
+		sstv_rx_start(rate);
+		int16_t buf[512];
+		size_t k;
+		while ((k = fread(buf, sizeof buf[0], sizeof buf / sizeof buf[0], f)) > 0)
+			sstv_rx_feed(buf, (uint32_t)k);
+		fclose(f);
+		advance(1100);
+		return true;
+	}
+#endif
 #if CONFIG_CLOCK
 	if (strcmp(t, "clock") == 0 && arg != NULL) {	// clock:<Unix seconds>: the clock set from the computer
 		clock_set((uint32_t)strtoul(arg, NULL, 10), CLOCK_SRC_PC);

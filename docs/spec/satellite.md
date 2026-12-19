@@ -148,6 +148,9 @@ such as the TLE editor or Quick settings, does not stop tracking. OK on the acti
 Restoration waits until an active transmission ends. Starting another satellite replaces the previous tracking session.
 Changing channel/VFO context, entering scan or hotspot mode, or losing required inputs stops the session.
 
+With `CONFIG_SSTV`, press **5** on the detail screen to open Tools > SSTV over it: tracking goes on under it, so SSTV
+pictures from the satellite come in on the Doppler-corrected downlink ([sstv.md](sstv.md) 2.1).
+
 Press **#** on a selected satellite's detail screen to replace its orbital elements on the radio. Enter line 1 and
 line 2 as separate exact 69-character fields with the keypad editor. The catalog ID and name stay unchanged. The radio
 checks line format, catalog identity, epoch and checksums, then writes a new complete inventory generation; an

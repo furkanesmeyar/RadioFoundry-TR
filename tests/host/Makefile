@@ -941,7 +941,7 @@ i18nTestTurkish: i18nTest.c $(I18N) $(LANG_H) $(wildcard $(CORE)/ui/*.h $(CORE)/
 # (ui_svc_stub.c) give way to the simulator's.
 UIAPP   := $(UI) $(CORE)/ui/ui_app.c $(CORE)/ui/ui_menus.c $(CORE)/ui/ui_rooms.c $(CORE)/ui/ui_find.c $(CORE)/ui/ui_aprs.c $(CORE)/ui/ui_position.c $(CORE)/ui/ui_gps.c $(CORE)/ui/ui_satellite.c $(CORE)/ui/ui_dual.c $(CORE)/radio/tones.c \
            $(CORE)/ui/ui_map.c $(CORE)/ui/map_draw.c $(CORE)/map/map_pack.c $(CORE)/ui/ui_scope.c $(CORE)/radio/scope.c \
-           $(CORE)/ui/ui_clock.c $(CORE)/clock/clock.c $(CORE)/clock/calendar.c \
+           $(CORE)/ui/ui_clock.c $(CORE)/clock/clock.c $(CORE)/clock/calendar.c $(CORE)/ui/ui_sstv.c $(CORE)/sstv/sstv.c \
            $(CORE)/codeplug/codeplug_talk.c $(CORE)/codeplug/zone_edit.c $(CORE)/codeplug/zone_shift.c $(CORE)/radio/radio_am.c \
            $(CORE)/radio/radio_bcast.c $(CORE)/support/sha256.c $(CORE)/support/image_hash.c \
            $(CORE)/support/support_info.c sim/ui_sim.c sim/ui_png.c
@@ -949,14 +949,22 @@ UIAPP   := $(UI) $(CORE)/ui/ui_app.c $(CORE)/ui/ui_menus.c $(CORE)/ui/ui_rooms.c
 ABOUT_H := out/gen/rfoundry_about.h
 $(shell python3 $(ROOT)/tools/gen_about.py $(ROOT)/AUTHORS $(ROOT)/platform/stm32f4/THIRD_PARTY $(ABOUT_H) >/dev/null)
 UIFLAGS := -std=gnu99 -Wall -Wextra -Wno-unused-parameter -Wshadow -g $(COVFLAGS) $(SANFLAGS) -I$(CORE) -I$(ROOT)/hal -I. -Iout/gen \
-           '-DGFX_FB_BYTES=(320u*320u*2u)' -DGFX_MAX_ROWS=320 -DCONFIG_FONT_XL=1 -DFONT_BOTH -DGFX_INDEXED=1 -DGFX_FIT_TRACE -DCONFIG_MAP=1 -DCONFIG_SCOPE=1 -DCONFIG_CLOCK=1
+           '-DGFX_FB_BYTES=(320u*320u*2u)' -DGFX_MAX_ROWS=320 -DCONFIG_FONT_XL=1 -DFONT_BOTH -DGFX_INDEXED=1 -DGFX_FIT_TRACE -DCONFIG_MAP=1 -DCONFIG_SCOPE=1 -DCONFIG_CLOCK=1 \
+           -DCONFIG_SSTV=1
 # Tools > Map's test pack (mapTest and the map flows), built from tests/data/map
 MAP_PACK := out/map_test.rfmap
+# Tools > SSTV's test audio (the SSTV flows): the test card in Robot 36 at 8 kHz, whole and cut off half way
+SSTV_WAV := out/sstv_robot36.wav
+$(SSTV_WAV): $(ROOT)/tools/sstvgen.py
+	@mkdir -p out
+	python3 $(ROOT)/tools/sstvgen.py $@ --mode robot36 --rate 8000 >/dev/null
+	python3 -c "import wave,sys; r=wave.open('$@'); w=wave.open('out/sstv_half.wav','wb'); w.setparams(r.getparams()); \
+		w.writeframes(r.readframes(r.getnframes() // 2))"
 UIDEPS  := $(UIAPP) $(ABOUT_H) $(LANG_H) $(wildcard $(CORE)/ui/*.h $(CORE)/ui/fonts/*.inc sim/ui_sim.h)
 TESTS   += uiFlowTest uiFlowTestNoColor uiSim
 TESTS   += uiFlowTestSatellite
 
-uiFlowTest: uiFlowTest.c $(UIDEPS) $(MAP_PACK)
+uiFlowTest: uiFlowTest.c $(UIDEPS) $(MAP_PACK) $(SSTV_WAV)
 	$(CC) $(UIFLAGS) -DCONFIG_P25=1 -DCONFIG_P25_TRUNK=1 -DCONFIG_NXDN=1 -DCONFIG_YSF=1 -o $@ uiFlowTest.c $(UIAPP) -lz -lm
 
 # The same flows built as a radio with only a monochrome screen builds them (CONFIG_UI_COLOR=n): no color rows;
@@ -1845,6 +1853,16 @@ run: run-map
 run-map: mapTest
 	./mapTest $(MAP_PACK)
 .PHONY: run-map
+
+# SSTV receive (core/sstv/sstv.c, docs/spec/sstv.md): every mode from a test card, noise, slant, a gap
+TESTS   += sstvTest
+sstvTest: sstvTest.c $(CORE)/sstv/sstv.c $(CORE)/sstv/sstv.h $(CORE)/debuglink/debuglink_sstv.c
+	$(CC) $(CFLAGS) -O2 -I$(ROOT)/hal -Wshadow -DCONFIG_SSTV=1 -o $@ sstvTest.c $(CORE)/sstv/sstv.c \
+		$(CORE)/debuglink/debuglink_sstv.c -lm
+run: run-sstv
+run-sstv: sstvTest
+	./sstvTest
+.PHONY: run-sstv
 
 # The band scope's sweep (core/radio/scope.c, docs/spec/scope.md)
 TESTS   += scopeTest

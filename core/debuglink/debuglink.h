@@ -185,6 +185,8 @@ size_t debuglink_cmd_satellite(const uint8_t *req, uint16_t len, uint8_t *out, s
 size_t debuglink_cmd_map(const uint8_t *req, uint16_t len, uint8_t *out, size_t cap);
 // The clock (debuglink_clock.c, docs/spec/clock.md 4); unavailable without CONFIG_CLOCK
 size_t debuglink_cmd_clock(const uint8_t *req, uint16_t len, uint8_t *out, size_t cap);
+// Tools > SSTV's picture (debuglink_sstv.c, docs/spec/sstv.md 7); unavailable without CONFIG_SSTV
+size_t debuglink_cmd_sstv(const uint8_t *req, uint16_t len, uint8_t *out, size_t cap);
 // The dmr_ext section (debuglink_view_ext.c): emergency state, alert and settings, the ETSI data counters, CW ID
 void debuglink_view_dmr_ext(dl_text_t *t);
 // The roam section (debuglink_view_roam.c); built without CONFIG_DMR_ROAMING it says "roam.built=0"
