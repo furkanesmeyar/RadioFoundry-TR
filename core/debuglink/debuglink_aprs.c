@@ -42,6 +42,24 @@ static void view_settings(dl_text_t *t)
 		c.mute);
 }
 
+#if CONFIG_SSTV
+// Tools > SSTV, which listens through the APRS receive path (docs/spec/sstv.md 7). In the settings part: the
+// status part's text is full
+static void view_sstv(dl_text_t *t)
+{
+	sstv_status_t ss;
+
+	sstv_status(&ss);
+	dl_text(t, "sstv.listening=%u\nsstv.state=%s\nsstv.mode=%s\nsstv.rows=%u\nsstv.serial=%u\nsstv.vis_bad=%u\n"
+		"sstv.slant_ppm=%d\n", sstv_listening() ? 1u : 0u,
+		ss.state == SSTV_RX ? "rx" : ss.state == SSTV_DONE ? "done" : "idle",
+		ss.mode < SSTV_MODES ? sstv_mode_name(ss.mode) : "none", ss.rows, (unsigned)ss.serial,
+		(unsigned)ss.vis_bad, ss.slant_ppm);
+	dl_text(t, "sstv.fed=%u\nsstv.gap=%u\nsstv.peak=%u\nsstv.freq_hz=%u\nsstv.lead_max_ms=%u\n", (unsigned)ss.fed,
+		(unsigned)ss.gap, ss.peak, ss.freq_hz, ss.lead_max_ms);
+}
+#endif
+
 void debuglink_view_aprs(uint8_t part, dl_text_t *t)
 {
 	static const char *const blocks[] = { "ok", "no_call", "no_freq", "not_amateur", "no_position", "no_afsk",
@@ -52,6 +70,9 @@ void debuglink_view_aprs(uint8_t part, dl_text_t *t)
 	aprs_view_t v;
 
 	if (part == 1) {
+#if CONFIG_SSTV
+		view_sstv(t);
+#endif
 		view_settings(t);
 		return;
 	}
@@ -90,18 +111,6 @@ void debuglink_view_aprs(uint8_t part, dl_text_t *t)
 		board.afsk->rx_stats(&src_blocks, &src_lost);
 	}
 	dl_text(t, "aprs.rx_src_blocks=%u\naprs.rx_src_lost=%u\n", (unsigned)src_blocks, (unsigned)src_lost);
-#if CONFIG_SSTV
-	// Tools > SSTV, which listens through this receive path (docs/spec/sstv.md 7)
-	sstv_status_t ss;
-	sstv_status(&ss);
-	dl_text(t, "sstv.listening=%u\nsstv.state=%s\nsstv.mode=%s\nsstv.rows=%u\nsstv.serial=%u\nsstv.vis_bad=%u\n"
-		"sstv.slant_ppm=%d\n", sstv_listening() ? 1u : 0u,
-		ss.state == SSTV_RX ? "rx" : ss.state == SSTV_DONE ? "done" : "idle",
-		ss.mode < SSTV_MODES ? sstv_mode_name(ss.mode) : "none", ss.rows, (unsigned)ss.serial,
-		(unsigned)ss.vis_bad, ss.slant_ppm);
-	dl_text(t, "sstv.fed=%u\nsstv.gap=%u\nsstv.peak=%u\nsstv.freq_hz=%u\nsstv.lead_max_ms=%u\n", (unsigned)ss.fed,
-		(unsigned)ss.gap, ss.peak, ss.freq_hz, ss.lead_max_ms);
-#endif
 	aprs_msg_t m;	// the newest message received (the inbox is small: its count stops at full)
 	if (aprs_msg_peek(0, &m)) {
 		dl_text_kv_str(t, "aprs.msg_from", m.from);
