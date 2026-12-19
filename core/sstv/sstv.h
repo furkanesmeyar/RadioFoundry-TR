@@ -35,6 +35,12 @@ typedef struct {
 	uint32_t serial;	// pictures started since the start: the screen redraws on a new one
 	uint32_t vis_bad;	// VIS codes that failed their parity or named no mode we decode
 	int16_t slant_ppm;	// the line clock's correction against the mode's (the sender's clock, ours)
+	// What the decoder hears (the debug link's sstv.* keys): samples fed and lost to gaps since the start, the
+	// largest sample, the smoothed frequency now, the longest VIS leader (1900 Hz) heard
+	uint32_t fed, gap;
+	uint16_t peak;
+	uint16_t freq_hz;
+	uint16_t lead_max_ms;
 } sstv_status_t;
 
 const char *sstv_mode_name(uint8_t mode);	// "Robot 36" ...; "" for SSTV_MODES

@@ -6255,8 +6255,8 @@ msgstr "Bir FM kanalı seçin"
 
 #: core/ui/ui_sstv.c
 msgctxt "SSTV_BODY_MODES"
-msgid "Robot, Martin, Scottie, PD"
-msgstr "Robot, Martin, Scottie, PD"
+msgid "Robot Martin Scottie PD"
+msgstr "Robot Martin Scottie PD"
 
 #: core/ui/ui_svc_storage.c
 msgctxt "STORE_ERR_CODEPLUG_WRITE"

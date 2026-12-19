@@ -227,6 +227,9 @@ static struct {
 	uint8_t row_n;
 	uint32_t sync_low;		// smoothed frequency under F_LOW: a sync pulse's samples so far
 	uint32_t vis_bad;
+	uint32_t fed, gap;
+	uint16_t peak;
+	uint32_t lead_max;
 	bool listen;
 } d;
 
@@ -278,7 +281,7 @@ void sstv_rx_start(uint32_t rate_hz)
 {
 	bool listen = d.listen;
 	uint32_t bad = d.vis_bad;
-	memset(&d, 0, sizeof d);
+	memset(&d, 0, sizeof d);	// the counters too: they count from the screen's opening
 	d.listen = listen;
 	d.vis_bad = bad;
 	d.rate = rate_hz < 8000u ? 8000u : rate_hz;
@@ -307,6 +310,11 @@ void sstv_status(sstv_status_t *out)
 	out->serial = pic_serial;
 	out->vis_bad = d.vis_bad;
 	out->slant_ppm = d.P_nom > 0.0f ? (int16_t)((d.P / d.P_nom - 1.0f) * 1e6f) : 0;
+	out->fed = d.fed;
+	out->gap = d.gap;
+	out->peak = d.peak;
+	out->freq_hz = d.rate ? (uint16_t)(d.fsm < 0.0f ? 0.0f : d.fsm > 9999.0f ? 9999.0f : d.fsm) : 0u;
+	out->lead_max_ms = d.rate ? (uint16_t)((float)d.lead_max / d.us / 1000.0f) : 0u;
 }
 
 // --- rows out ---
@@ -517,6 +525,8 @@ static void vis_sample(float fs)
 		if (fabsf(fs - F_LEADER) < 120.0f) {
 			d.lead_run++;
 			d.lead_miss = 0;
+			if (d.lead_run > d.lead_max)
+				d.lead_max = d.lead_run;
 		} else if (fs < F_LOW && (float)d.lead_run >= VIS_LEADER_MIN_US * d.us) {
 			d.vstate = V_START;
 			d.low_run = 1;
@@ -595,7 +605,11 @@ void sstv_rx_feed(const int16_t *pcm, uint32_t n)
 {
 	if (d.rate == 0)
 		return;
+	d.fed += n;
 	for (uint32_t i = 0; i < n; i++) {
+		int16_t a = pcm[i] < 0 ? (int16_t)(pcm[i] == INT16_MIN ? INT16_MAX : -pcm[i]) : pcm[i];
+		if ((uint16_t)a > d.peak)
+			d.peak = (uint16_t)a;
 		float x = (float)pcm[i] * (1.0f / 32768.0f);
 		float vi = biquad(1, d.zi[1], biquad(0, d.zi[0], x * d.nco_c));
 		float vq = biquad(1, d.zq[1], biquad(0, d.zq[0], -x * d.nco_s));
@@ -627,6 +641,7 @@ void sstv_rx_gap(uint32_t samples)
 {
 	if (d.rate == 0 || samples == 0)
 		return;
+	d.gap += samples;
 	// Nothing heard: no pixels, no pulses; the picture's clock runs on, and a VIS code in progress is lost
 	if (d.state == SSTV_RX) {
 		d.n += samples;

@@ -99,6 +99,8 @@ void debuglink_view_aprs(uint8_t part, dl_text_t *t)
 		ss.state == SSTV_RX ? "rx" : ss.state == SSTV_DONE ? "done" : "idle",
 		ss.mode < SSTV_MODES ? sstv_mode_name(ss.mode) : "none", ss.rows, (unsigned)ss.serial,
 		(unsigned)ss.vis_bad, ss.slant_ppm);
+	dl_text(t, "sstv.fed=%u\nsstv.gap=%u\nsstv.peak=%u\nsstv.freq_hz=%u\nsstv.lead_max_ms=%u\n", (unsigned)ss.fed,
+		(unsigned)ss.gap, ss.peak, ss.freq_hz, ss.lead_max_ms);
 #endif
 	aprs_msg_t m;	// the newest message received (the inbox is small: its count stops at full)
 	if (aprs_msg_peek(0, &m)) {

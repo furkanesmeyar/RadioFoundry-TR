@@ -273,7 +273,7 @@ static void sstv_draw(void)
 		gfx_text(f, 0, y, fm ? TR(SSTV_BODY_WAITING, "Waiting for a picture") :
 			 TR(SSTV_BODY_NEEDS_FM, "Select an FM channel"), fm ? ui_col.fg : ui_col.warn);
 		y += f->h + 2;
-		gfx_text(f, 0, y, TR(SSTV_BODY_MODES, "Robot, Martin, Scottie, PD"), ui_col.dim);
+		gfx_text(f, 0, y, TR(SSTV_BODY_MODES, "Robot Martin Scottie PD"), ui_col.dim);
 		char dop[40];
 		int32_t off;
 		if (doppler_text(dop, sizeof dop, &off)) {

@@ -121,7 +121,9 @@ The screen redraws at the fast rate while a picture comes in.
 ## 7. Debug link
 
 The `aprs` view section carries `sstv.listening sstv.state` (idle / rx / done) `sstv.mode sstv.rows sstv.serial
-sstv.vis_bad sstv.slant_ppm` ([debuglink.md](debuglink.md) 3.7).
+sstv.vis_bad sstv.slant_ppm` ([debuglink.md](debuglink.md) 3.7), and what the decoder hears since the screen opened:
+`sstv.fed` and `sstv.gap` (samples fed, samples lost to gaps), `sstv.peak` (the largest sample), `sstv.freq_hz` (the
+smoothed frequency now) and `sstv.lead_max_ms` (the longest VIS leader heard; 120 ms starts a code).
 
 The SSTV command (`0x72`, `core/debuglink/debuglink_sstv.c`) gives the kept picture to a PC. Little endian:
 
