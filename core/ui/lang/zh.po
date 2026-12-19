@@ -3875,15 +3875,15 @@ msgctxt "TOOLS_ROW_SHARES_RECEIVED"
 msgid "Zones/Chs Received"
 msgstr "收到的区域/信道"
 
-#: core/ui/ui_menus.c core/ui/ui_scope.c
-msgctxt "SCOPE_TITLE"
-msgid "Scope"
-msgstr "频率扫描"
-
 #: core/ui/ui_menus.c core/ui/ui_rooms.c
 msgctxt "WX_TITLE"
 msgid "Rooms"
 msgstr "房间"
+
+#: core/ui/ui_menus.c core/ui/ui_scope.c
+msgctxt "SCOPE_TITLE"
+msgid "Scope"
+msgstr "频率扫描"
 
 #: core/ui/ui_menus.c
 msgctxt "WORD_DUAL_WATCH"

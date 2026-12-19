@@ -15,6 +15,9 @@ CONFIG_MAP ?= y
 CONFIG_SCOPE ?= y
 # Fork: the clock (STM32 RTC, docs/spec/clock.md)
 CONFIG_CLOCK ?= y
+# Fork: DMR trunking (Capacity Plus, Tier III; about 39 KB) off, for room: business trunked systems, not the amateur
+# repeaters and talkgroups. With it the app region holds the clock, the map, the scope and YSF together
+CONFIG_DMR_TRUNK ?= n
 # APRS receive takes the HR_C6000's FM receive audio from the I2S stream (docs/spec/aprs.md 5.3). The iGate (RF to
 # APRS-IS through tools/aprs_gate.py, 1.9 KB) is off by default
 CONFIG_APRS_IGATE ?= n
@@ -31,8 +34,9 @@ MAXIMAL_VARS := LTO=1
 # that the maximal build keeps satellite tracking and still fits the app region, and Italian, off by default too, for
 # YSF and the soft modem's options (about 20 KB; the HR_C7000 radios' maximal builds keep Italian); Chinese stays out
 # too (its glyph table does not fit beside the rest); SNMP, rig control and split duplex, off by default (above), stay
-# out as well. Fork: Spanish out too, so the maximal build keeps Turkish and Tools > Map, which this build ships with
-MAXIMAL_SKIP := NET_PPP APRS_IGATE LANG_FR LANG_IT LANG_DEFAULT_IT LANG_ZH LANG_DEFAULT_ZH SNMP NET_RIGCTL HOTSPOT_SPLIT LANG_ES LANG_DEFAULT_ES
+# out as well. Fork: Spanish out too, so the maximal build keeps Turkish and Tools > Map, which this build ships with,
+# and DMR trunking, off by default (above)
+MAXIMAL_SKIP := NET_PPP APRS_IGATE LANG_FR LANG_IT LANG_DEFAULT_IT LANG_ZH LANG_DEFAULT_ZH SNMP NET_RIGCTL HOTSPOT_SPLIT LANG_ES LANG_DEFAULT_ES DMR_TRUNK DMR_TRUNK_TX DMR_TRUNK_SUPL DMR_TRUNK_GW
 
 # What the radio's hardware can't do, one switch per line with the reason (tools/boards.py checks there is one;
 # docs/build-config.md, "Unsupported, not written, unconfirmed"): ci's maximal configuration leaves these off

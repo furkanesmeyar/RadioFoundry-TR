@@ -3873,15 +3873,15 @@ msgctxt "TOOLS_ROW_SHARES_RECEIVED"
 msgid "Zones/Chs Received"
 msgstr "Zones/Canaux reçus"
 
-#: core/ui/ui_menus.c core/ui/ui_scope.c
-msgctxt "SCOPE_TITLE"
-msgid "Scope"
-msgstr "Spectre"
-
 #: core/ui/ui_menus.c core/ui/ui_rooms.c
 msgctxt "WX_TITLE"
 msgid "Rooms"
 msgstr "Salons"
+
+#: core/ui/ui_menus.c core/ui/ui_scope.c
+msgctxt "SCOPE_TITLE"
+msgid "Scope"
+msgstr "Spectre"
 
 #: core/ui/ui_menus.c
 msgctxt "WORD_DUAL_WATCH"

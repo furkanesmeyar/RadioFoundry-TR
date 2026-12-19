@@ -21,6 +21,8 @@ static bool have_pack;
 static map_view_t view;
 static bool have_me;
 static uint32_t me_x, me_y;
+// The view follows our position (5.2): on from opening on it and from 5, off when the keys move the view away
+static bool follow;
 // The last whole draw (map_draw_screen keeps its pixels while nothing on the map changed)
 static uint32_t drawn_sig, drawn_strips, drawn_hints;
 static bool drawn_valid;
@@ -82,6 +84,7 @@ static void map_enter(void)
 		return;
 	go_home_view();
 	have_me = my_position(&me_x, &me_y);
+	follow = have_me;
 	if (have_me) {
 		view.cx = me_x;
 		view.cy = me_y;
@@ -92,6 +95,7 @@ static void map_enter(void)
 	if (picked[0] && ui_svc_aprs_station_find(picked, &s) && s.has_pos) {
 		map_world(s.lon, s.lat, &view.cx, &view.cy);	// opened from the station's page: on it
 		view.zoom = 13;
+		follow = false;
 		layer_off = false;
 	}
 #endif
@@ -290,6 +294,7 @@ static bool pick_next(void)
 	if (ui_svc_aprs_station((uint8_t)best_i, &s)) {
 		str_copy(picked, sizeof picked, s.call);
 		map_world(s.lon, s.lat, &view.cx, &view.cy);
+		follow = false;
 	}
 	picked_d = best;
 	layer_off = false;
@@ -351,6 +356,22 @@ static uint32_t mix(uint32_t h, uint32_t v)
 	return (h ^ v) * 16777619u;
 }
 
+// Our position again, each draw (the screen redraws at least once a second): a moving GPS fix moves our dot, and the
+// view with it while it follows (5.2). The view moves once we are 2 pixels from its middle, so a fix that wanders a
+// little at rest doesn't redraw the map every second
+static void track_me(void)
+{
+	have_me = my_position(&me_x, &me_y);
+	if (!follow || !have_me)
+		return;
+	int64_t slack = (int64_t)2 << (24 - view.zoom);
+	int64_t dx = (int64_t)me_x - view.cx, dy = (int64_t)me_y - view.cy;
+	if (dx > slack || dx < -slack || dy > slack || dy < -slack) {
+		view.cx = me_x;
+		view.cy = me_y;
+	}
+}
+
 static uint32_t content_sig(void)
 {
 	uint32_t h = 2166136261u;
@@ -358,8 +379,8 @@ static uint32_t content_sig(void)
 	h = mix(h, view.cy);
 	h = mix(h, view.zoom);
 	h = mix(h, (uint32_t)gfx_width() << 16 | (uint32_t)gfx_height());
-	h = mix(h, have_me ? me_x : 0u);
-	h = mix(h, have_me ? me_y : 1u);
+	h = mix(h, have_me ? me_x >> (24 - view.zoom) : 0u);	// our dot's pixel: a smaller move draws the same
+	h = mix(h, have_me ? me_y >> (24 - view.zoom) : 1u);
 	h = mix(h, (uint32_t)(uintptr_t)ui_st.toast);	// a toast may cover the map: its end needs the map again
 	h = mix(h, ui_st.banner.kind);
 	h = mix(h, (uint32_t)ui_st.volbar);
@@ -390,6 +411,8 @@ static uint32_t content_sig(void)
 static void map_draw_screen(void)
 {
 	int bottom = gfx_height() - ui_layout.small->h - 2;
+	if (have_pack)
+		track_me();
 	uint32_t sig = have_pack ? content_sig() : 0u;
 	// Another screen drew in between (the counters moved past this screen's own draw): the map is gone, draw it all
 	bool keep = have_pack && drawn_valid && sig == drawn_sig && ui_strip_draws == drawn_strips &&
@@ -476,6 +499,7 @@ static bool map_key(const input_event_t *ev)
 		ui_svc_setting_set(UI_SET_POS_FIXED_LAT, lat);
 		ui_svc_setting_set(UI_SET_POS_FIXED_LON, lon);
 		have_me = my_position(&me_x, &me_y);
+		follow = false;
 		ui_toast(TR(MAP_TOAST_POSITION_SET, "Fixed position set here"));
 		ui_dirty();
 		return true;
@@ -533,9 +557,10 @@ static bool map_key(const input_event_t *ev)
 		x = me_x;
 		y = me_y;
 		break;
-	case ACT_DIGIT_0: go_home_view(); ui_dirty(); return true;
+	case ACT_DIGIT_0: go_home_view(); follow = false; ui_dirty(); return true;
 	default: return false;
 	}
+	follow = ev->action == ACT_DIGIT_5;	// 5 follows us again, a move lets go
 	const int64_t top = 0xFFFFFFFFll;
 	view.cx = (uint32_t)(x < 0 ? 0 : x > top ? top : x);
 	view.cy = (uint32_t)(y < 0 ? 0 : y > top ? top : y);

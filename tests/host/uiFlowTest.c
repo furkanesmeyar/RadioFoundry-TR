@@ -1329,6 +1329,11 @@ static const flow_t flows[] = {
 	{ "M map without stations", "mappack:out/map_test.rfmap gpsat:39.93,32.85 aprs:evict ok 6 up up ok", "ctx",
 	  "toast=No_APRS_stations_with_a_position", 1, false },
 	// A long 5 makes the middle of the screen the fixed position (map_lonlat back from map_world: within 2e-6 degree)
+	// The view follows a moving GPS fix (5.2): the middle a long 5 saves is the new fix; after a move it stays put
+	{ "M map follows a moving fix", "mappack:out/map_test.rfmap gpsat:39.93,32.85 ok 6 up up ok", "gpsat:39.94,32.86 "
+	  "wait:1100 long:5", "screen=map pos_lat=399399919", 2, false },
+	{ "M map stops following after a move", "mappack:out/map_test.rfmap gpsat:39.93,32.85 ok 6 up up ok", "6 "
+	  "gpsat:39.94,32.86 wait:1100 long:5", "screen=map pos_lat=399299984", 3, false },
 	{ "M map long 5 sets the fixed position", "mappack:out/map_test.rfmap gpsat:39.93,32.85 ok 6 up up ok", "long:5",
 	  "screen=map pos_lat=399299984 pos_lon=328499999 toast=Fixed_position_set_here", 1, false },
 	// Tools > Scope (CONFIG_SCOPE, ui_scope.c): the simulated band has a carrier at 433.500 MHz; OK tunes the VFO to the

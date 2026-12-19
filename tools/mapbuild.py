@@ -39,7 +39,7 @@ import unicodedata
 import zlib
 
 MAGIC = b"RFMP"
-VERSION = 1
+PACK_VERSION = 1
 HEADER = 64
 EXTENT = 4096		# tile units a tile is wide (docs/spec/map.md 3)
 BUFFER = 64		# units a clipped shape may reach past the tile's edge, so strokes meet across tiles
@@ -598,7 +598,7 @@ def build(recipe_path, out_path):
     flags = 1 if r.get("attribution") == "osm" else 0
     if all(any(layer["kind"] in ("land", "osm_land") for layer in lv["layers"]) for lv in r["levels"]):
         flags |= 2		# every level draws the land: the background is sea
-    hdr = MAGIC + struct.pack("<BBHII", VERSION, len(levels), HEADER, size, zlib.crc32(payload) & 0xFFFFFFFF)
+    hdr = MAGIC + struct.pack("<BBHII", PACK_VERSION, len(levels), HEADER, size, zlib.crc32(payload) & 0xFFFFFFFF)
     hdr += struct.pack("<4i", *(int(round(v * 1e7)) for v in box))
     hdr += radio_text(r.get("name", ""), 21).ljust(22, b"\0")
     hdr += struct.pack("<BBii", flags, r.get("zoom", levels[0].zoom), int(round(cx * 1e7)), int(round(cy * 1e7)))

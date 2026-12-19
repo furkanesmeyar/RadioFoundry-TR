@@ -142,6 +142,9 @@ WDT_OP_CLEAR_GAP, WDT_OP_TEST, WDT_OP_LOAD = range(3)
 WDT_TESTS = {"starve": 1, "spin": 2, "irq-off": 3}
 WDT_TOKEN = 0x474F4457              # 'WDOG'
 LINK_HOLD = 0x29                    # hold the host port for this client (docs/spec/debuglink.md 3.31)
+# Fork-only commands (RadioFoundry-TR), from 0x70 up
+MAP = 0x70                          # the map pack in the data flash (docs/spec/map.md 6; tools/rfmap.py)
+CLOCK = 0x71                        # the real-time clock (docs/spec/clock.md; tools/rfclock.py)
 MEM_OP_READ, MEM_OP_WRITE, MEM_OP_SET, MEM_OP_CLEAR, MEM_OP_ARM, MEM_OP_DISARM, MEM_OP_PIN = range(7)
 MEM_WRITE_OPS = {"write": MEM_OP_WRITE, "set": MEM_OP_SET, "clear": MEM_OP_CLEAR}
 MEM_PIN_ACTIONS = {"read": 0, "in": 1, "low": 2, "high": 3}

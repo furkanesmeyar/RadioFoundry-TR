@@ -97,7 +97,7 @@ Settings > Location) at zoom 12, else where the pack opens.
 | Up, 3, the knob right | Zoom in (to 18) |
 | Down, 1, the knob left | Zoom out (to 3) |
 | 2 4 6 8, Left, Right | Move a third of the screen |
-| 5 | Back to our position ("No position" toast without one) |
+| 5 | Back to our position, and the view follows it again (5.2; "No position" toast without one) |
 | 0 | Where the pack opens |
 | Long 5 | The middle of the screen becomes the fixed position (Settings > Location; `CONFIG_POSITION`): a radio without a GPS sets where it is from the map, and APRS and DMR send it from then on. A toast says so |
 | Back | Leaves |
@@ -138,6 +138,14 @@ each other or the map's names (`map_label_hit`); a call left out shows in the st
 The station's page has "Show on map" as its second row when the station has a position: it opens the map on it,
 picked, at zoom 13 (`ui_map_show`). No list is kept by the map: every draw reads the APRS engine's table, and the
 picked station is kept by its call.
+
+### 5.2 Following our position
+
+The screen reads our position again at each draw (at least once a second), so the dot moves with a moving GPS fix.
+While the view follows, it moves with the dot too: once the dot is more than 2 pixels from the middle, the middle
+becomes the dot (a fix that wanders a little at rest doesn't redraw the map each second; the map is redrawn only when
+the dot moves a whole pixel). The view follows from opening on our position and from 5; moving it (2 4 6 8, Left,
+Right), 0, a long 5, picking a station with # or opening on a station stops it. Zooming keeps it.
 
 ## 6. The MAP command
 
