@@ -884,6 +884,16 @@ msgid "None"
 msgstr "Nessuno"
 
 #: core/ui/ui_aprs.c
+msgctxt "APRS_VALUE_DIGI_FILL_IN"
+msgid "Fill-in"
+msgstr "Fill-in"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_VALUE_DIGI_WIDE"
+msgid "Wide"
+msgstr "Ampio"
+
+#: core/ui/ui_aprs.c
 msgctxt "APRS_VALUE_BOTH"
 msgid "Both"
 msgstr "Entrambi"
@@ -1082,6 +1092,31 @@ msgstr "Simbolo"
 msgctxt "APRS_LABEL_DMR_DST"
 msgid "DMR destination"
 msgstr "Destinazione DMR"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_TX_DELAY"
+msgid "TX delay"
+msgstr "Ritardo TX"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_LEVEL"
+msgid "Tone level"
+msgstr "Livello toni"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_AFTER_PTT"
+msgid "Beacon after PTT"
+msgstr "Beacon dopo PTT"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_BOOT"
+msgid "Beacon at power-on"
+msgstr "Beacon all'accensione"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_DIGIPEATER"
+msgid "Digipeater"
+msgstr "Digipeater"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_NMEA_ON_USB"

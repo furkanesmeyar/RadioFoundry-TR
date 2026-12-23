@@ -585,6 +585,7 @@ static void aprs_sim_reset(void)
 	aprs_sim.cfg.sym_code = '[';
 	aprs_sim.cfg.path = APRS_PATH_WIDE1_WIDE2;
 	aprs_sim.cfg.level = 50;
+	aprs_sim.cfg.txdelay = 30;
 }
 bool ui_svc_aprs_view(aprs_view_t *v)
 {
@@ -3471,6 +3472,11 @@ static bool check(const char *kv, char *err, size_t len)
 	else if (strcmp(key, "pos_source") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_POS_SOURCE));
 	else if (strcmp(key, "aprs_power") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.power);
 	else if (strcmp(key, "aprs_path") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.path);
+	else if (strcmp(key, "aprs_txdelay") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.txdelay);
+	else if (strcmp(key, "aprs_level") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.level);
+	else if (strcmp(key, "aprs_after_ptt") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.after_ptt);
+	else if (strcmp(key, "aprs_boot") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.boot);
+	else if (strcmp(key, "aprs_digi") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.digi);
 	else if (strcmp(key, "aprs_dmr_dst") == 0) snprintf(got, sizeof got, "%u", (unsigned)aprs_sim.cfg.dmr_dst);
 	else if (strcmp(key, "aprs_symbol") == 0) snprintf(got, sizeof got, "%c%c", aprs_sim.cfg.sym_table, aprs_sim.cfg.sym_code);
 	else if (strcmp(key, "aprs_comment") == 0) snprintf(got, sizeof got, "%s", sim_aprs_comment);

@@ -886,6 +886,16 @@ msgid "None"
 msgstr "无"
 
 #: core/ui/ui_aprs.c
+msgctxt "APRS_VALUE_DIGI_FILL_IN"
+msgid "Fill-in"
+msgstr "本地"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_VALUE_DIGI_WIDE"
+msgid "Wide"
+msgstr "广域"
+
+#: core/ui/ui_aprs.c
 msgctxt "APRS_VALUE_BOTH"
 msgid "Both"
 msgstr "两者"
@@ -1084,6 +1094,31 @@ msgstr "标志"
 msgctxt "APRS_LABEL_DMR_DST"
 msgid "DMR destination"
 msgstr "DMR目标"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_TX_DELAY"
+msgid "TX delay"
+msgstr "发射延时"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_LEVEL"
+msgid "Tone level"
+msgstr "音调电平"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_AFTER_PTT"
+msgid "Beacon after PTT"
+msgstr "PTT后发信标"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_BOOT"
+msgid "Beacon at power-on"
+msgstr "开机发信标"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_DIGIPEATER"
+msgid "Digipeater"
+msgstr "数字中继"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_NMEA_ON_USB"

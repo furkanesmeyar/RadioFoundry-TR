@@ -441,8 +441,11 @@ heard (RX builds: the list, most recent first, dimmed when heard through a digip
 its distance and compass point from ours, `position_now` as DMR GPS Info uses it, "14.5 km NE" by `sb_range`,
 left out first when the row is too narrow, and nothing without a position on either side; that row's age is the
 position's, `pos_ms`, else the last packet's. An object's or item's position is not stored as its sender's; a
-station's position is dropped at 24 h, `STATION_POS_MS`, so its age never wraps). On a radio without
-`board.afsk`, Power, Path and SSID are dimmed, and so is Frequency unless the build receives APRS. SSID (the last
+station's position is dropped at 24 h, `STATION_POS_MS`, so its age never wraps). After Stations heard (no digit, so the rows above keep theirs): TX delay (100, 200, 300, 400, 500, 700 ms, 1 s; OK
+steps up, a long OK down, both wrap; a delay set elsewhere shows as the next step up), Tone level (10-100 % in steps of
+10; OK up, a long OK down, both wrap), Beacon after PTT, Beacon at power-on, and Digipeater (iGate builds: Off,
+Fill-in, Wide). On a radio without
+`board.afsk`, Power, Path, SSID, TX delay and Tone level are dimmed, and so is Frequency unless the build receives APRS. SSID (the last
 row, so the rows above keep their digits): 0-15, OK steps up and wraps 15 to 0, a long OK steps down.
 
 The page shows the rows the build has:

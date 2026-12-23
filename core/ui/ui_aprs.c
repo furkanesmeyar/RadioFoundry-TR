@@ -4,10 +4,11 @@
 // Tools > APRS (docs/spec/aprs.md 10): what APRS is doing (callsign, frequency, position, next beacon, or why nothing
 // can be sent) and the everyday choices, one row each: send now, automatic beacons, the frequency (region), the RF
 // power (as the channel, or a level of its own), the digipeater path (the hops), our SSID, the interval, SmartBeaconing, the
-// way out (radio / DMR / both), KISS on the host port, and the stations heard (receive builds). Where the position
+// way out (radio / DMR / both), KISS on the host port, the stations heard (receive builds), then the TX delay, the
+// tone level, beacons after PTT and at power-on, and the digipeater (iGate builds). Where the position
 // comes from is the position service's (Settings > Location, ui_position.c). Stepping the frequency onto Custom
-// opens a frequency entry on that row. The rest (symbol, comment, digital
-// destination, iGate, digipeater) is set with qdmr, the debug link or tools/rfoundry_debug.py (aprs.md 11).
+// opens a frequency entry on that row. The rest (iGate, APRS-IS) is set with qdmr, the debug link or
+// tools/rfoundry_debug.py (aprs.md 11).
 #include <string.h>
 #include "ui_nav.h"
 #include "ui_svc_aprs.h"
@@ -44,7 +45,7 @@ WEAK bool ui_svc_aprs_station_find(const char *call, aprs_station_t *out) { (voi
 WEAK bool ui_svc_aprs_range(const aprs_station_t *s, uint32_t *m, uint16_t *deg) { (void)s; (void)m; (void)deg; return false; }
 
 enum { AP_SEND, AP_AUTO, AP_FREQ, AP_POWER, AP_PATH, AP_SSID, AP_INTERVAL, AP_SMART, AP_VIA, AP_KISS, AP_HEARD, AP_MUTE,
-       AP_COMMENT, AP_SYMBOL, AP_DMR_DST, AP_COUNT };
+       AP_COMMENT, AP_SYMBOL, AP_DMR_DST, AP_TXDELAY, AP_LEVEL, AP_AFTER_PTT, AP_BOOT, AP_DIGI, AP_COUNT };
 
 // The rows this build shows, in order: the packet rows (SSID too) only with the AX.25 backend (CONFIG_APRS_AFSK),
 // "Send via" only when there is a choice (both backends built)
@@ -60,6 +61,14 @@ static const uint8_t rows[] = {
 	AP_KISS,
 #if CONFIG_APRS_AFSK
 	AP_HEARD,
+#endif
+	// After the 10th row (no digit), so the rows above keep their digits: how a packet keys up and when beacons go out
+#if CONFIG_APRS_AFSK
+	AP_TXDELAY, AP_LEVEL,
+#endif
+	AP_AFTER_PTT, AP_BOOT,
+#if CONFIG_APRS_IGATE
+	AP_DIGI,
 #endif
 #if CONFIG_APRS_RX
 	AP_MUTE,	// after Stations heard: the rows above keep their digits
@@ -116,6 +125,13 @@ static const tr_id_t interval_names[] = { TRN(VALUE_OFF, "Off"), TRN(VALUE_1_MIN
 static const tr_id_t path_names[APRS_PATH_COUNT] = { TRN(VALUE_NONE, "None"), TRX(APRS_VALUE_WIDE1_1, "WIDE1-1"),
 	TRX(APRS_VALUE_WIDE1_1_WIDE2_1, "WIDE1-1,WIDE2-1"), TRX(APRS_VALUE_WIDE2_1, "WIDE2-1"),
 	TRX(APRS_VALUE_WIDE2_2, "WIDE2-2") };
+// TX delay steps (aprs_cfg_t.txdelay, 10 ms units: 100 ms to 1 s) and the AFSK level's (percent)
+static const uint8_t txdelays[] = { 10, 20, 30, 40, 50, 70, 100 };
+#define N_TXDELAYS	(sizeof(txdelays) / sizeof(txdelays[0]))
+#define LEVEL_STEP	10u
+// aprs_digi_mode_t order
+static const tr_id_t digi_names[] = { TRN(VALUE_OFF, "Off"), TRN(APRS_VALUE_DIGI_FILL_IN, "Fill-in"),
+	TRN(APRS_VALUE_DIGI_WIDE, "Wide") };
 static const tr_id_t via_names[] = { TRX(APRS_VALUE_AFSK, "AFSK"), TRX(APRS_VALUE_DMR, "DMR"),
 	TRN(APRS_VALUE_BOTH, "Both") };
 static const tr_id_t pos_names[] = { TRN(VALUE_AUTO, "Auto"), TRX(WORD_GPS, "GPS"), TRN(POS_VALUE_COMPUTER, "Computer"),
@@ -313,6 +329,17 @@ static const char *aprs_hint(void)
 	return freq_typing || dst_typing ? TR(APRS_HINT_TYPING, "0-9 type  OK set  Back") : TR(HINT_0_9_PICK_BACK, "0-9 pick  Back");
 }
 
+// The step at or above a stored TX delay (one set elsewhere shows as the next step up)
+static uint8_t txdelay_index(uint8_t d)
+{
+	for (uint8_t i = 0; i < N_TXDELAYS; i++) {
+		if (txdelays[i] >= d) {
+			return i;
+		}
+	}
+	return (uint8_t)(N_TXDELAYS - 1u);
+}
+
 static uint8_t interval_index(uint16_t s)
 {
 	for (uint8_t i = 0; i < N_INTERVALS; i++) {
@@ -332,7 +359,10 @@ static void aprs_item(uint16_t i, ui_item_t *it)
 		TRN(APRS_LABEL_SMARTBEACONING, "SmartBeaconing"), TRN(APRS_LABEL_SEND_VIA, "Send via"),
 		TRN(APRS_LABEL_KISS_ON_USB, "KISS on USB"), TRN(APRS_ROW_STATIONS_HEARD, "Stations heard"),
 		TRN(APRS_LABEL_MUTE, "Mute APRS audio"), TRN(APRS_LABEL_COMMENT, "Comment"),
-		TRN(APRS_LABEL_SYMBOL, "Symbol"), TRN(APRS_LABEL_DMR_DST, "DMR destination") };
+		TRN(APRS_LABEL_SYMBOL, "Symbol"), TRN(APRS_LABEL_DMR_DST, "DMR destination"),
+		TRN(APRS_LABEL_TX_DELAY, "TX delay"), TRN(APRS_LABEL_LEVEL, "Tone level"),
+		TRN(APRS_LABEL_AFTER_PTT, "Beacon after PTT"), TRN(APRS_LABEL_BOOT, "Beacon at power-on"),
+		TRN(APRS_LABEL_DIGIPEATER, "Digipeater") };
 	aprs_view_t v;
 	aprs_cfg_t c;
 	bool built = ui_svc_aprs_view(&v);
@@ -440,6 +470,23 @@ static void aprs_item(uint16_t i, ui_item_t *it)
 			sb_u32(&b, v.stations, 1);
 		}
 		break;
+	case AP_TXDELAY:
+	case AP_LEVEL:
+		if (!rf_send()) {
+			it->flags |= UI_ITEM_DIM;	// RF packets only
+			break;
+		}
+		if (i == AP_TXDELAY) {
+			sb_u32(&b, (uint32_t)c.txdelay * 10u, 1);
+			sb_str(&b, " ms");
+		} else {
+			sb_u32(&b, c.level, 1);
+			sb_chr(&b, '%');
+		}
+		break;
+	case AP_AFTER_PTT: sb_str(&b, c.after_ptt ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off")); break;
+	case AP_BOOT: sb_str(&b, c.boot ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off")); break;
+	case AP_DIGI: sb_str(&b, tr(digi_names[c.digi < 3u ? c.digi : 0])); break;
 	default: break;
 	}
 }
@@ -512,6 +559,25 @@ static void aprs_select(uint16_t i, bool hold)
 	case AP_VIA: c.via = (uint8_t)((c.via + 1u) % APRS_VIA_COUNT); break;
 	case AP_KISS: c.kiss = !c.kiss; break;
 	case AP_MUTE: c.mute = !c.mute; break;
+	case AP_TXDELAY:
+		if (!rf_send()) {
+			return;
+		}
+		// OK steps up, a long OK down; both wrap
+		c.txdelay = txdelays[(txdelay_index(c.txdelay) + (hold ? N_TXDELAYS - 1u : 1u)) % N_TXDELAYS];
+		break;
+	case AP_LEVEL: {
+		if (!rf_send()) {
+			return;
+		}
+		uint8_t k = (uint8_t)((c.level + LEVEL_STEP - 1u) / LEVEL_STEP);	// 1-10: 10% to 100%
+		k = (uint8_t)(hold ? (k > 1u ? k - 1u : 10u) : (k < 10u ? k + 1u : 1u));
+		c.level = (uint8_t)(k * LEVEL_STEP);
+		break;
+	}
+	case AP_AFTER_PTT: c.after_ptt = !c.after_ptt; break;
+	case AP_BOOT: c.boot = !c.boot; break;
+	case AP_DIGI: c.digi = (uint8_t)((c.digi + 1u) % 3u); break;
 	case AP_HEARD:
 		if (!CONFIG_APRS_RX) {
 			ui_toast(TR(APRS_WHY_CANT_RECEIVE, "This radio can't receive APRS"));

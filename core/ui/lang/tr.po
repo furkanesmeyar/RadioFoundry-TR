@@ -884,6 +884,16 @@ msgid "None"
 msgstr "Yok"
 
 #: core/ui/ui_aprs.c
+msgctxt "APRS_VALUE_DIGI_FILL_IN"
+msgid "Fill-in"
+msgstr "Boşluk doldur"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_VALUE_DIGI_WIDE"
+msgid "Wide"
+msgstr "Geniş"
+
+#: core/ui/ui_aprs.c
 msgctxt "APRS_VALUE_BOTH"
 msgid "Both"
 msgstr "İkisi de"
@@ -1082,6 +1092,31 @@ msgstr "Simge"
 msgctxt "APRS_LABEL_DMR_DST"
 msgid "DMR destination"
 msgstr "DMR hedefi"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_TX_DELAY"
+msgid "TX delay"
+msgstr "TX gecikmesi"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_LEVEL"
+msgid "Tone level"
+msgstr "Ton seviyesi"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_AFTER_PTT"
+msgid "Beacon after PTT"
+msgstr "PTT sonrası konum"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_BOOT"
+msgid "Beacon at power-on"
+msgstr "Açılışta konum"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_DIGIPEATER"
+msgid "Digipeater"
+msgstr "Digipeater"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_NMEA_ON_USB"

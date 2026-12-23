@@ -40,6 +40,11 @@ frequency, your position and its source, and when the next beacon goes out. If t
 | Send via | AFSK (on FM), DMR, or both |
 | KISS on USB | The radio works as a KISS TNC for APRS programs on the computer |
 | Stations heard | Stations the radio heard (radios that can receive APRS), newest first. A station that sent its position shows how far away and which way it was from yours, when the radio has a position too; the age on that row is then the age of that position. Other rows show when the station was last heard. Objects and items a station sends don't count as its position, and a position more than a day old is dropped. Select one and choose Message to fill its callsign |
+| TX delay | How long the radio sends a plain carrier before each packet: 100 ms to 1 s, 300 ms by default. Lengthen it when digipeaters or iGates miss your packets, because their squelch opens too slowly. **OK** steps up, holding **OK** steps down. Dimmed on radios that can't send APRS over the air |
+| Tone level | The loudness of the APRS tones, 10 % to 100 % (50 % by default). Raise it when stations hear your packets but can't decode them; lower it if they sound distorted. **OK** steps up, holding **OK** steps down. Dimmed on radios that can't send APRS over the air |
+| Beacon after PTT | On: after you finish talking, the radio sends your position if the last one is at least 2 minutes old |
+| Beacon at power-on | On: the radio sends your position once it starts |
+| Digipeater | Off, Fill-in (repeats WIDE1-1 packets) or Wide (also repeats WIDE2-N). Shown on radios that can receive APRS. Leave it off unless your area needs a digipeater |
 | SSID | The number after your callsign (`N0ABC-9`): 0 to 15, 7 by default. **OK** steps up, holding **OK** steps down; 0 sends the callsign alone. See SSID below. Dimmed on radios that can't send APRS over the air |
 
 A firmware built with only one way to send APRS shows only the rows for it. With APRS over DMR only there is no
