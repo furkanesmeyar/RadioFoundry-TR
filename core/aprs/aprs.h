@@ -68,6 +68,7 @@ typedef struct {
 	uint8_t level;		// AFSK level 0-100
 	uint8_t power;		// RF power: 0 = the radio's current level (as for PTT), n = the board's level n - 1
 	uint8_t txdelay;	// 10 ms units
+	bool preemph;		// tones pre-emphasized (hal_afsk_t.tx_emphasis)
 	uint8_t via;		// aprs_via_t
 	bool dmr_udt;		// ETSI UDT location, else Motorola LRRP
 	uint32_t dmr_dst;	// destination ID (private call)
@@ -184,6 +185,7 @@ typedef struct {
 	uint32_t hz;
 	bool narrow;
 	uint8_t level;
+	bool preemph;
 	const uint8_t *tones;
 	uint16_t nbits;
 } aprs_rf_job_t;

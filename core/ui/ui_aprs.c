@@ -5,7 +5,7 @@
 // can be sent) and the everyday choices, one row each: send now, automatic beacons, the frequency (region), the RF
 // power (as the channel, or a level of its own), the digipeater path (the hops), our SSID, the interval, SmartBeaconing, the
 // way out (radio / DMR / both), KISS on the host port, the stations heard (receive builds), then the TX delay, the
-// tone level, beacons after PTT and at power-on, and the digipeater (iGate builds). Where the position
+// tone level, pre-emphasis, beacons after PTT and at power-on, and the digipeater (iGate builds). Where the position
 // comes from is the position service's (Settings > Location, ui_position.c). Stepping the frequency onto Custom
 // opens a frequency entry on that row. The rest (iGate, APRS-IS) is set with qdmr, the debug link or
 // tools/rfoundry_debug.py (aprs.md 11).
@@ -45,7 +45,7 @@ WEAK bool ui_svc_aprs_station_find(const char *call, aprs_station_t *out) { (voi
 WEAK bool ui_svc_aprs_range(const aprs_station_t *s, uint32_t *m, uint16_t *deg) { (void)s; (void)m; (void)deg; return false; }
 
 enum { AP_SEND, AP_AUTO, AP_FREQ, AP_POWER, AP_PATH, AP_SSID, AP_INTERVAL, AP_SMART, AP_VIA, AP_KISS, AP_HEARD, AP_MUTE,
-       AP_COMMENT, AP_SYMBOL, AP_DMR_DST, AP_TXDELAY, AP_LEVEL, AP_AFTER_PTT, AP_BOOT, AP_DIGI, AP_COUNT };
+       AP_COMMENT, AP_SYMBOL, AP_DMR_DST, AP_TXDELAY, AP_LEVEL, AP_PREEMPH, AP_AFTER_PTT, AP_BOOT, AP_DIGI, AP_COUNT };
 
 // The rows this build shows, in order: the packet rows (SSID too) only with the AX.25 backend (CONFIG_APRS_AFSK),
 // "Send via" only when there is a choice (both backends built)
@@ -64,7 +64,7 @@ static const uint8_t rows[] = {
 #endif
 	// After the 10th row (no digit), so the rows above keep their digits: how a packet keys up and when beacons go out
 #if CONFIG_APRS_AFSK
-	AP_TXDELAY, AP_LEVEL,
+	AP_TXDELAY, AP_LEVEL, AP_PREEMPH,
 #endif
 	AP_AFTER_PTT, AP_BOOT,
 #if CONFIG_APRS_IGATE
@@ -361,6 +361,7 @@ static void aprs_item(uint16_t i, ui_item_t *it)
 		TRN(APRS_LABEL_MUTE, "Mute APRS audio"), TRN(APRS_LABEL_COMMENT, "Comment"),
 		TRN(APRS_LABEL_SYMBOL, "Symbol"), TRN(APRS_LABEL_DMR_DST, "DMR destination"),
 		TRN(APRS_LABEL_TX_DELAY, "TX delay"), TRN(APRS_LABEL_LEVEL, "Tone level"),
+		TRN(APRS_LABEL_PREEMPHASIS, "Pre-emphasis"),
 		TRN(APRS_LABEL_AFTER_PTT, "Beacon after PTT"), TRN(APRS_LABEL_BOOT, "Beacon at power-on"),
 		TRN(APRS_LABEL_DIGIPEATER, "Digipeater") };
 	aprs_view_t v;
@@ -484,6 +485,13 @@ static void aprs_item(uint16_t i, ui_item_t *it)
 			sb_chr(&b, '%');
 		}
 		break;
+	case AP_PREEMPH:
+		if (!rf_send() || board.afsk->tx_emphasis == NULL) {
+			it->flags |= UI_ITEM_DIM;	// the board's tones can't be shaped
+			break;
+		}
+		sb_str(&b, c.preemph ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
+		break;
 	case AP_AFTER_PTT: sb_str(&b, c.after_ptt ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off")); break;
 	case AP_BOOT: sb_str(&b, c.boot ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off")); break;
 	case AP_DIGI: sb_str(&b, tr(digi_names[c.digi < 3u ? c.digi : 0])); break;
@@ -575,6 +583,12 @@ static void aprs_select(uint16_t i, bool hold)
 		c.level = (uint8_t)(k * LEVEL_STEP);
 		break;
 	}
+	case AP_PREEMPH:
+		if (!rf_send() || board.afsk->tx_emphasis == NULL) {
+			return;
+		}
+		c.preemph = !c.preemph;
+		break;
 	case AP_AFTER_PTT: c.after_ptt = !c.after_ptt; break;
 	case AP_BOOT: c.boot = !c.boot; break;
 	case AP_DIGI: c.digi = (uint8_t)((c.digi + 1u) % 3u); break;

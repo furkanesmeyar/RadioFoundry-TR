@@ -172,7 +172,7 @@ typedef struct {
 	char aprs_symbol[2];		// symbol table and code
 	uint8_t aprs_path;		// aprs_path_t
 	uint8_t aprs_pos_src;		// position_pref_t
-	uint8_t aprs_level;		// AFSK level, 0-100
+	uint8_t aprs_level;		// AFSK level, 0-100; bit 7 SETTINGS_APRS_LEVEL_PREEMPH
 	uint8_t aprs_txdelay;		// preamble in 10 ms units
 	uint8_t aprs_misc;		// bits 0-1 aprs_via_t, 2-3 digipeater mode, 4-6 position ambiguity, 7
 					// SETTINGS_APRS_MISC_POSITION
@@ -497,6 +497,8 @@ static inline void settings_set_tones_off(settings_t *s, uint8_t off)
 // aprs_misc bit 7: the position service's settings are set (core/position: aprs_lat, aprs_lon, aprs_alt_m,
 // aprs_pos_src, the ambiguity, SETTINGS_APRS2_DMR_GPS and _YSF_GPS). They are also taken when aprs_stored is 1
 #define SETTINGS_APRS_MISC_POSITION	0x80u
+// aprs_level bit 7: the tones pre-emphasized (aprs_cfg_t.preemph; the level is 0-100, so the bit was always clear)
+#define SETTINGS_APRS_LEVEL_PREEMPH	0x80u
 
 typedef enum {
 	SETTINGS_RAM,		// no flash: defaults, nothing saved

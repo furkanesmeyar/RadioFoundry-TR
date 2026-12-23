@@ -35,7 +35,8 @@ static void view_settings(dl_text_t *t)
 	dl_text(t, "set.aprs_interval_s=%u\nset.aprs_smart=%u\nset.aprs_distance_m=%u\nset.aprs_after_ptt=%u\n",
 		c.interval_s, c.smart, c.distance_m, c.after_ptt);
 	dl_text(t, "set.aprs_boot=%u\nset.aprs_level=%u\nset.aprs_txdelay=%u\nset.aprs_via=%s\nset.aprs_dmr_dst=%u\n"
-		"set.aprs_power=%u\n", c.boot, c.level, c.txdelay, word(c.via, vias, 3), (unsigned)c.dmr_dst, c.power);
+		"set.aprs_power=%u\nset.aprs_preemph=%u\n", c.boot, c.level, c.txdelay, word(c.via, vias, 3),
+		(unsigned)c.dmr_dst, c.power, c.preemph);
 	dl_text(t, "set.aprs_dmr_udt=%u\nset.aprs_kiss=%u\nset.aprs_rx=%u\nset.aprs_igate=%u\n",
 		c.dmr_udt, c.kiss, c.rx_on, c.igate);
 	dl_text(t, "set.aprs_igate_tx=%u\nset.aprs_digi=%u\nset.aprs_to_is=%u\nset.aprs_mute=%u\n", c.igate_tx, c.digi, c.to_is,
@@ -183,6 +184,7 @@ static uint8_t set_field(uint8_t field, uint32_t val)
 	case DL_APRS_F_DIGI: c.digi = (uint8_t)val; break;
 	case DL_APRS_F_TO_IS: c.to_is = val != 0; break;
 	case DL_APRS_F_MUTE: c.mute = val != 0; break;
+	case DL_APRS_F_PREEMPH: c.preemph = val != 0; break;
 	case DL_APRS_F_POWER:
 		if (val > board.power_count) {
 			return DL_ST_BAD_ARG;

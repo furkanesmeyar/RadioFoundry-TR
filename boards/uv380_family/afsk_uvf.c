@@ -22,6 +22,8 @@ static const uint8_t *volatile tones;
 static volatile uint16_t nbits;
 static volatile uint16_t pos;		// next symbol
 static uint16_t mark_hz, space_hz;
+static uint8_t mark_level, space_level;	// the deviation of each (tx_emphasis)
+static bool emphasis;
 static volatile uint16_t cur_hz;
 static volatile bool busy;
 static volatile uint32_t skipped;	// tone writes that didn't happen (bus busy): a corrupt frame
@@ -70,7 +72,7 @@ void TIM6_DAC_IRQHandler(void)
 	}
 	uint16_t hz = symbol(i) ? mark_hz : space_hz;
 	if (hz != cur_hz) {
-		if (uvf_afsk_tone(hz)) {
+		if (uvf_afsk_tone(hz, hz == mark_hz ? mark_level : space_level)) {
 			cur_hz = hz;
 		} else {
 			skipped++;
@@ -88,14 +90,30 @@ static bool tx_start(const uint8_t *t, uint16_t n, uint16_t baud, uint16_t mark,
 	nbits = n;
 	mark_hz = mark;
 	space_hz = space;
+	mark_level = space_level = level;
+	if (emphasis && mark != space) {
+		// The higher tone at level, the lower one by their ratio (6 dB per octave)
+		uint16_t hi = mark > space ? mark : space;
+		uint8_t lo_level = (uint8_t)(((uint32_t)level * (mark < space ? mark : space) + hi / 2u) / hi);
+		if (mark < space) {
+			mark_level = lo_level;
+		} else {
+			space_level = lo_level;
+		}
+	}
 	cur_hz = symbol(0) ? mark : space;
-	if (!uvf_afsk_begin(cur_hz, level)) {	// the first symbol's tone, at task level
+	if (!uvf_afsk_begin(cur_hz, cur_hz == mark ? mark_level : space_level)) {	// the first symbol's tone, at task level
 		return false;
 	}
 	pos = 1;
 	busy = true;
 	timer_start(baud);
 	return true;
+}
+
+static void tx_emphasis(bool on)
+{
+	emphasis = on;
 }
 
 static bool tx_busy(void)
@@ -114,6 +132,7 @@ const hal_afsk_t uvf_afsk = {
 	.tx_start = tx_start,
 	.tx_busy = tx_busy,
 	.tx_stop = tx_stop,
+	.tx_emphasis = tx_emphasis,
 };
 
 #endif

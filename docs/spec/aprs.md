@@ -184,7 +184,11 @@ path. The core checks `tx_ready` before keying up, so a refusal never leaves a b
 The radio core keys the transmitter in FM, then the board switches the tone at each symbol boundary (a timer at the
 baud rate), with phase continuity where the hardware allows, and keeps the RTOS out of its symbol interrupt. While
 AFSK runs, the radio core leaves the transmitter alone (`status()` returns its cached reading). The level (0-100, 50
-default) sets the deviation around the board's nominal (about 3 kHz peak at 25 kHz bandwidth). `tests/hil/test_aprs.py` measures on air the phase continuity across a tone change, the deviation the level
+default) sets the deviation around the board's nominal (about 3 kHz peak at 25 kHz bandwidth). Tones made by a tone
+generator skip the microphone's pre-emphasis, so a receiver's de-emphasis leaves the space tone about 5 dB under the
+mark, which some hardware TNCs don't decode. With Pre-emphasis on (`aprs_cfg_t.preemph`, a board with
+`hal_afsk_t.tx_emphasis`) each tone's deviation follows its frequency: the space tone at the level, the mark at
+1200 / 2200 of it (6 dB per octave, as the microphone path), so the tones arrive level. `tests/hil/test_aprs.py` measures on air the phase continuity across a tone change, the deviation the level
 gives, the mark / space flatness and the TX delay (section 13). Each board's tone path is on its hardware page (the table in
 section 1).
 
@@ -443,9 +447,9 @@ left out first when the row is too narrow, and nothing without a position on eit
 position's, `pos_ms`, else the last packet's. An object's or item's position is not stored as its sender's; a
 station's position is dropped at 24 h, `STATION_POS_MS`, so its age never wraps). After Stations heard (no digit, so the rows above keep theirs): TX delay (100, 200, 300, 400, 500, 700 ms, 1 s; OK
 steps up, a long OK down, both wrap; a delay set elsewhere shows as the next step up), Tone level (10-100 % in steps of
-10; OK up, a long OK down, both wrap), Beacon after PTT, Beacon at power-on, and Digipeater (iGate builds: Off,
+10; OK up, a long OK down, both wrap), Pre-emphasis (dimmed without `hal_afsk_t.tx_emphasis`), Beacon after PTT, Beacon at power-on, and Digipeater (iGate builds: Off,
 Fill-in, Wide). On a radio without
-`board.afsk`, Power, Path, SSID, TX delay and Tone level are dimmed, and so is Frequency unless the build receives APRS. SSID (the last
+`board.afsk`, Power, Path, SSID, TX delay, Tone level and Pre-emphasis are dimmed, and so is Frequency unless the build receives APRS. SSID (the last
 row, so the rows above keep their digits): 0-15, OK steps up and wraps 15 to 0, a long OK steps down.
 
 The page shows the rows the build has:
@@ -508,7 +512,7 @@ The rest (ambiguity, iGate, digipeater, fixed altitude) is set over the debug li
 (TX, SmartBeaconing, compressed, after PTT, boot, KISS, narrow, RX), `aprs_flags2` (iGate, iGate TX, messaging, UDT,
 to APRS-IS, mute; the DMR and YSF position bits are the position service's), `aprs_region`, `aprs_ssid`, `aprs_freq_hz`, `aprs_dmr_dst`, `aprs_interval_s`, `aprs_distance_m`,
 `aprs_symbol`, `aprs_path`, `aprs_level`, `aprs_power` (0 = the radio's current level, n = the board's level n - 1),
-`aprs_txdelay`, `aprs_misc` bits 0-3 (via, digipeater). The position fields in the same record (`aprs_lat`,
+`aprs_txdelay`, `aprs_level` bit 7 (pre-emphasis; the level is 0-100), `aprs_misc` bits 0-3 (via, digipeater). The position fields in the same record (`aprs_lat`,
 `aprs_lon`, `aprs_alt_m`, `aprs_pos_src`, the DMR GPS Info flag, `aprs_misc` bits 4-7) are the position service's
 ([position.md](position.md) 5): APRS never changes them, and its save keeps them. The codeplug's APRS record 1 (EEPROM 0x1588,
 64 bytes each) gives the SSID, path, symbol, comment, frequency and ambiguity when present; its fixed position

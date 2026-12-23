@@ -484,7 +484,9 @@ static bool afsk_tx_start(const uint8_t *t, uint16_t n, uint16_t baud, uint16_t 
 static bool afsk_tx_busy(void) { return false; }
 static void afsk_tx_stop(void) {}
 // A transmit path (the APRS RF rows are live); the UI doesn't key, so it never sends
-static const hal_afsk_t afsk = { .tx_start = afsk_tx_start, .tx_busy = afsk_tx_busy, .tx_stop = afsk_tx_stop };
+static void afsk_tx_emphasis(bool on) { (void)on; }
+static const hal_afsk_t afsk = { .tx_start = afsk_tx_start, .tx_busy = afsk_tx_busy, .tx_stop = afsk_tx_stop,
+				 .tx_emphasis = afsk_tx_emphasis };
 // A vocoder with encode options (Settings > Talk & listen > Mic AGC and Mic noise reduction are live); only options()
 // is called
 static uint32_t v_options(void) { return VOCODER_OPT_NOISE_REDUCTION | VOCODER_OPT_TONE_FRAMES | VOCODER_OPT_AGC; }
@@ -3474,6 +3476,7 @@ static bool check(const char *kv, char *err, size_t len)
 	else if (strcmp(key, "aprs_path") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.path);
 	else if (strcmp(key, "aprs_txdelay") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.txdelay);
 	else if (strcmp(key, "aprs_level") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.level);
+	else if (strcmp(key, "aprs_preemph") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.preemph);
 	else if (strcmp(key, "aprs_after_ptt") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.after_ptt);
 	else if (strcmp(key, "aprs_boot") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.boot);
 	else if (strcmp(key, "aprs_digi") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.digi);

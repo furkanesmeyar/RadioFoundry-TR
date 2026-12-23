@@ -83,6 +83,7 @@ static struct {
 	uint16_t saved_3a, saved_7a;	// AT1846S voice source (0x3A bits 14:12) and single tone enable before the tone
 	bool asleep;			// rx_sleep(true): receiver off
 	volatile bool afsk;		// APRS AFSK running (afsk_uvf.c): the TIM6 interrupt owns I2C3
+	uint8_t afsk_level;		// the level reg 0x59 holds while afsk is set
 	bool inject;			// FM TX audio from the MCU (fm_tx_inject) instead of the microphone
 	volatile int8_t mic_offset_db;	// hal_radio_t.mic_gain: taken at the next FM TX start, DMR entry or DMR TX start
 
@@ -1323,24 +1324,41 @@ static bool tx_tone_key(bool down)
 // APRS AFSK (afsk_uvf.c, docs/spec/aprs.md 5.2): the FM TX tone generator as for tx_tone, at hz with the deviation
 // from level (50 = the tone deviation tx_tone uses), then the TIM6 interrupt retunes tone1 (reg 0x35) every symbol
 // with single I2C3 writes. status() keeps off I2C3 meanwhile. Unverified on the bench, like tx_tone
+// Reg 0x59 for an AFSK level: the tone deviation (bits 15:6), the rest as before the tone
+static uint16_t afsk_59(uint8_t level)
+{
+	uint32_t dev = (TONE_DEV * level + 25u) / 50u;
+	if (dev > 0x3FFu) {
+		dev = 0x3FFu;
+	}
+	return (uint16_t)((dev << 6) | (r.saved_59 & 0x3Fu));
+}
+
 bool uvf_afsk_begin(uint16_t hz, uint8_t level)
 {
 	if (!tx_tone(hz)) {
 		return false;
 	}
-	uint32_t dev = (TONE_DEV * level + 25u) / 50u;
-	if (dev > 0x3FFu) {
-		dev = 0x3FFu;
-	}
-	count(at1846s_write(&r.rf, 0, 0x59, (uint16_t)((dev << 6) | (r.saved_59 & 0x3Fu))));
+	count(at1846s_write(&r.rf, 0, 0x59, afsk_59(level)));
+	r.afsk_level = level;
 	r.afsk = true;		// the last writes were on page 0, as rf_isr_write needs
 	return true;
 }
 
-// From the TIM6 interrupt: tone1 to hz. False when the write didn't happen
-bool uvf_afsk_tone(uint16_t hz)
+// From the TIM6 interrupt: tone1 to hz, and the deviation to level when it changes (pre-emphasized tones: a second
+// write, about 0.1 ms more). False when a write didn't happen
+bool uvf_afsk_tone(uint16_t hz, uint8_t level)
 {
-	return r.afsk && rf_isr_write(0x35, (uint16_t)(hz * 10u));
+	if (!r.afsk || !rf_isr_write(0x35, (uint16_t)(hz * 10u))) {
+		return false;
+	}
+	if (level != r.afsk_level) {
+		if (!rf_isr_write(0x59, afsk_59(level))) {
+			return false;
+		}
+		r.afsk_level = level;
+	}
+	return true;
 }
 
 void uvf_afsk_end(void)
@@ -1349,6 +1367,7 @@ void uvf_afsk_end(void)
 		r.afsk = false;
 		count(at1846s_write_force(&r.rf, 0, 0x35, (uint16_t)(r.tone_hz * 10u)));	// the interrupt wrote it behind
 											// the driver's cache
+		count(at1846s_write_force(&r.rf, 0, 0x59, afsk_59(r.afsk_level)));	// so may 0x59 have been
 		tone_restore();
 	}
 }

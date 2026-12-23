@@ -1229,6 +1229,7 @@ bool aprs_rf_take(aprs_rf_job_t *job, uint32_t now_ms)
 	job->hz = aprs_cfg_freq(&aprs_s.cfg);
 	job->narrow = aprs_s.cfg.narrow;
 	job->level = aprs_s.cfg.level;
+	job->preemph = aprs_s.cfg.preemph;
 	job->tones = aprs_s.tones;
 	job->nbits = (uint16_t)e.nbits;
 	aprs_s.v.rf_active = true;

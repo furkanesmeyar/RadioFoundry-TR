@@ -41,6 +41,11 @@ typedef struct {
 	bool (*tx_busy)(void);
 	// Stop (early or after the end) and give the transmitter its microphone back; the core unkeys after this
 	void (*tx_stop)(void);
+	// Optional: the next tx_start sends each tone at a deviation in proportion to its frequency (the higher tone at
+	// level, the lower one below it by their ratio: 6 dB per octave, as a microphone's pre-emphasis), for a board
+	// whose tones bypass the microphone's pre-emphasis. Receivers de-emphasize, so the tones then arrive level. NULL:
+	// both tones at level
+	void (*tx_emphasis)(bool on);
 	// Optional: false when the radio can't send AFSK now (a part fitted without the tone path), checked before the
 	// core keys up, so a refusal never leaves a bare carrier. NULL: always ready
 	bool (*tx_ready)(void);

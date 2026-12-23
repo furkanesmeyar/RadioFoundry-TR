@@ -1106,6 +1106,11 @@ msgid "Tone level"
 msgstr "音调电平"
 
 #: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_PREEMPHASIS"
+msgid "Pre-emphasis"
+msgstr "预加重"
+
+#: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_AFTER_PTT"
 msgid "Beacon after PTT"
 msgstr "PTT后发信标"

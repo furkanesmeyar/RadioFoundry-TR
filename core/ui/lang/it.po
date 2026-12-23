@@ -1104,6 +1104,11 @@ msgid "Tone level"
 msgstr "Livello toni"
 
 #: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_PREEMPHASIS"
+msgid "Pre-emphasis"
+msgstr "Preenfasi"
+
+#: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_AFTER_PTT"
 msgid "Beacon after PTT"
 msgstr "Beacon dopo PTT"

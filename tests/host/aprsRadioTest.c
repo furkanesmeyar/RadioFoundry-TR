@@ -50,6 +50,8 @@ static struct {
 	uint32_t afsk_end_ms;
 	bool afsk_busy;
 	uint8_t level;
+	bool emph;
+	unsigned emph_calls;
 	// Faults
 	bool tx_fail;		// the transmitter won't key
 	bool afsk_fail;		// the AFSK transmitter won't start
@@ -177,7 +179,13 @@ static void a_tx_stop(void)
 	hw.stops++;
 	hw.afsk_busy = false;
 }
-static hal_afsk_t fake_afsk = { .tx_start = a_tx_start, .tx_busy = a_tx_busy, .tx_stop = a_tx_stop };	// a test swaps it
+static void a_tx_emphasis(bool on)
+{
+	hw.emph = on;
+	hw.emph_calls++;
+}
+static hal_afsk_t fake_afsk = { .tx_start = a_tx_start, .tx_busy = a_tx_busy, .tx_stop = a_tx_stop,
+				.tx_emphasis = a_tx_emphasis };	// a test swaps it
 
 // The PCM stream (no receive path of the AFSK's own): FM receive audio on its input when the tap says so
 static struct {
@@ -549,6 +557,7 @@ static void test_beacon_on_air(void)
 	}
 	// preamble 300 ms = 45 flags: the first frame bit starts after 360 symbols
 	CHECK(hw.nbits > 45u * 8u && hw.level == APRS_LEVEL_DEFAULT);
+	CHECK(hw.emph_calls == 1 && !hw.emph);	// the tones flat unless Pre-emphasis is on
 	wait_idle();
 	CHECK(hw.stops == 1 && hw.tx_off_calls == 1 && !hw.keyed && hw.rx_hz == CH_HZ && sm.view.state == RS_IDLE);
 	aprs_view_t v;
@@ -1714,6 +1723,7 @@ static void test_cfg_store(void)
 	c.distance_m = 2500;
 	c.level = 63;
 	c.txdelay = 45;
+	c.preemph = true;
 	c.via = APRS_VIA_BOTH;
 	c.dmr_dst = 5057;
 	c.digi = 2;
@@ -1728,7 +1738,7 @@ static void test_cfg_store(void)
 	      b.sym_code == 'k' && b.path == APRS_PATH_WIDE2_2 && pb.ambiguity == 3 && pb.pref == POSITION_FIXED);
 	CHECK(pb.fix_lat == -337000000 && pb.fix_lon == 1512000000 && pb.fix_alt_m == -12 && b.interval_s == 900 &&
 	      b.distance_m == 2500 && b.level == 63 && b.txdelay == 45 && b.via == APRS_VIA_BOTH && b.dmr_dst == 5057 &&
-	      b.digi == 2);
+	      b.digi == 2 && b.preemph);
 	// Out of range on the way in: kept in range
 	c.ssid = 40;
 	c.level = 200;
@@ -1737,7 +1747,7 @@ static void test_cfg_store(void)
 	position_set_cfg(&pc, now);
 	aprs_get_cfg(&b);
 	position_get_cfg(&pb);
-	CHECK(b.ssid == 7 && b.level <= 100 && pb.ambiguity == 4);
+	CHECK(b.ssid == 7 && b.level <= 100 && b.preemph && pb.ambiguity == 4);
 	// A damaged record
 	settings_t *st = settings_begin();
 	st->aprs_region = 99;

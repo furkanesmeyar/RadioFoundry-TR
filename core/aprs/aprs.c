@@ -75,7 +75,9 @@ static void cfg_from_settings(const settings_t *s, aprs_cfg_t *c)
 		c->sym_code = s->aprs_symbol[1];
 	}
 	c->path = s->aprs_path < APRS_PATH_COUNT ? s->aprs_path : APRS_PATH_WIDE1_WIDE2;
-	c->level = s->aprs_level <= 100 ? s->aprs_level : APRS_LEVEL_DEFAULT;
+	uint8_t level = (uint8_t)(s->aprs_level & ~SETTINGS_APRS_LEVEL_PREEMPH);
+	c->level = level <= 100 ? level : APRS_LEVEL_DEFAULT;
+	c->preemph = (s->aprs_level & SETTINGS_APRS_LEVEL_PREEMPH) != 0;
 	c->power = s->aprs_power;
 	c->txdelay = s->aprs_txdelay != 0 ? s->aprs_txdelay : APRS_TXDELAY_DEFAULT;
 	uint8_t via = (uint8_t)(s->aprs_misc & 3u);
@@ -110,7 +112,8 @@ static void cfg_to_settings(const aprs_cfg_t *c, settings_t *s)
 	s->aprs_symbol[0] = c->sym_table;
 	s->aprs_symbol[1] = c->sym_code;
 	s->aprs_path = c->path;
-	s->aprs_level = c->level;
+	s->aprs_level = (uint8_t)((c->level <= 100 ? c->level : APRS_LEVEL_DEFAULT) |
+				  (c->preemph ? SETTINGS_APRS_LEVEL_PREEMPH : 0));
 	s->aprs_power = c->power;
 	s->aprs_txdelay = c->txdelay;
 	s->aprs_misc = (uint8_t)((s->aprs_misc & 0xF0u) | (c->via & 3u) | ((c->digi & 3u) << 2));
