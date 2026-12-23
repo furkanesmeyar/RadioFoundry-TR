@@ -153,7 +153,8 @@ typedef struct {
 // APRS AFSK through the FM transmitter (radio_uvf.c for afsk_uvf.c): begin and end at task level with FM TX
 // keyed, tone from the TIM6 interrupt
 bool uvf_afsk_begin(uint16_t hz, uint8_t level);
-bool uvf_afsk_tone(uint16_t hz, uint8_t level);
+bool uvf_afsk_tone(uint16_t hz);
+bool uvf_afsk_level(uint8_t level);
 void uvf_afsk_end(void);
 extern const hal_afsk_t uvf_afsk;
 

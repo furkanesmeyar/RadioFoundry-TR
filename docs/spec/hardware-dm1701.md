@@ -294,7 +294,7 @@ Memory-to-memory transfers on the F4 are only possible on DMA2. The frame buffer
 | TIM2 | 72 MHz | prescaler 1024, period 1024 | configured, no use found (unverified) |
 | TIM3 | 72 MHz | prescaler 1023, period 1000, TRGO on update | ADC1 trigger, about 70.2 Hz scan rate |
 | TIM4 | 72 MHz | prescaler 7200, period 1000 | configured, no use found (unverified) |
-| TIM6 | 72 MHz | prescaler 1, period 30000 -> 1200 Hz; prescaler 7 -> 300 Hz | AFSK (APRS) bit clock |
+| TIM6 | 72 MHz | prescaler 1, period 7500 -> 4800 Hz (4 ticks a symbol at 1200 baud: the retune, then the pre-emphasis deviation ramp on reg 0x59); prescaler 7 -> 300 Hz | AFSK (APRS) bit clock |
 | TIM14 | 72 MHz | 1 MHz count, period 1000 | 1 kHz time base |
 
 ---

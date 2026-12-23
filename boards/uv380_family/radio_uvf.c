@@ -1345,19 +1345,19 @@ bool uvf_afsk_begin(uint16_t hz, uint8_t level)
 	return true;
 }
 
-// From the TIM6 interrupt: tone1 to hz, and the deviation to level when it changes (pre-emphasized tones: a second
-// write, about 0.1 ms more). False when a write didn't happen
-bool uvf_afsk_tone(uint16_t hz, uint8_t level)
+// From the TIM6 interrupt: tone1 to hz. False when the write didn't happen
+bool uvf_afsk_tone(uint16_t hz)
 {
-	if (!r.afsk || !rf_isr_write(0x35, (uint16_t)(hz * 10u))) {
+	return r.afsk && rf_isr_write(0x35, (uint16_t)(hz * 10u));
+}
+
+// From the TIM6 interrupt: the tone deviation to level (pre-emphasized tones). False when the write didn't happen
+bool uvf_afsk_level(uint8_t level)
+{
+	if (!r.afsk || !rf_isr_write(0x59, afsk_59(level))) {
 		return false;
 	}
-	if (level != r.afsk_level) {
-		if (!rf_isr_write(0x59, afsk_59(level))) {
-			return false;
-		}
-		r.afsk_level = level;
-	}
+	r.afsk_level = level;
 	return true;
 }
 

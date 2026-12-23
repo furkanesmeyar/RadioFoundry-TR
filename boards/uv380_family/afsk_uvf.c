@@ -2,8 +2,9 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // UV380 family APRS AFSK (hal_afsk.h, docs/spec/aprs.md 5.2): the AT1846S FM TX tone generator as the voice source (as for
 // the roger beep), retuned at every symbol boundary by the TIM6 interrupt (hardware-dm1701.md 3.1, 3.3: TIM6 is the
-// AFSK bit clock, priority 5). One AT1846S register write per tone change (reg 0x35, about 0.1 ms on I2C3 at
-// 400 kHz) out of an 833 us symbol; the radio core keeps the I2C3 bus free meanwhile (status() returns its cached
+// AFSK bit clock, priority 5, at 4 ticks a symbol). One AT1846S register write per tone change (reg 0x35, about
+// 0.1 ms on I2C3 at 400 kHz) out of an 833 us symbol, and with pre-emphasis up to three deviation writes (reg 0x59)
+// on the ticks after it; the radio core keeps the I2C3 bus free meanwhile (status() returns its cached
 // reading while r.afsk is set).
 //
 // No receive path of its own (rx_start NULL): the HR_C6000 puts FM receive audio on the I2S stream (hardware-dm1701.md
@@ -25,6 +26,9 @@ static uint16_t mark_hz, space_hz;
 static uint8_t mark_level, space_level;	// the deviation of each (tx_emphasis)
 static bool emphasis;
 static volatile uint16_t cur_hz;
+static volatile uint8_t cur_level;	// the deviation reg 0x59 holds
+static uint8_t ramp_from;		// the level the ramp to the symbol's started at
+static volatile uint8_t sub;		// the tick in the symbol, 0 at its start
 static volatile bool busy;
 static volatile uint32_t skipped;	// tone writes that didn't happen (bus busy): a corrupt frame
 
@@ -41,14 +45,14 @@ static void timer_stop(void)
 	TIM6->SR = 0;
 }
 
-static void timer_start(uint16_t baud)
+static void timer_start(uint32_t rate)
 {
 	__HAL_RCC_TIM6_CLK_ENABLE();
 	uint32_t pclk = HAL_RCC_GetPCLK1Freq();
 	uint32_t clk = ((RCC->CFGR & RCC_CFGR_PPRE1) == RCC_CFGR_PPRE1_DIV1) ? pclk : 2u * pclk;	// APB1 timer clock
 	TIM6->CR1 = 0;
 	TIM6->PSC = 1;					// 72 MHz / 2
-	TIM6->ARR = clk / 2u / baud - 1u;		// 29999 at 1200 baud
+	TIM6->ARR = clk / 2u / rate - 1u;		// 7499 at 1200 baud, 4 ticks a symbol
 	TIM6->CNT = 0;
 	TIM6->EGR = TIM_EGR_UG;				// load PSC
 	TIM6->SR = 0;
@@ -58,27 +62,48 @@ static void timer_start(uint16_t baud)
 	TIM6->CR1 = TIM_CR1_CEN;
 }
 
+// The timer ticks AFSK_TICKS times a symbol. Tick 0 retunes; with pre-emphasis the deviation then moves to the new
+// tone's in AFSK_RAMP equal steps on ticks 0 to AFSK_RAMP - 1 (about 0.4 ms at 1200 baud) rather than at once: a
+// step in a tone's amplitude away from its zero crossing is a jump in the deviation, heard as a click. A write the
+// bus refused is tried again on the next tick
+#define AFSK_TICKS	4u
+#define AFSK_RAMP	3u
+
 void TIM6_DAC_IRQHandler(void)
 {
 	if ((TIM6->SR & TIM_SR_UIF) == 0) {
 		return;
 	}
 	TIM6->SR = (uint16_t)~TIM_SR_UIF;
-	uint16_t i = pos;
-	if (i >= nbits) {
-		timer_stop();		// the last symbol has had its full time
-		busy = false;
-		return;
+	uint8_t q = sub;
+	sub = (uint8_t)((q + 1u) % AFSK_TICKS);
+	if (q == 0) {
+		uint16_t i = pos;
+		if (i >= nbits) {
+			timer_stop();		// the last symbol has had its full time
+			busy = false;
+			return;
+		}
+		pos = (uint16_t)(i + 1u);
+		ramp_from = cur_level;
 	}
+	uint16_t i = (uint16_t)(pos - 1u);	// this symbol
 	uint16_t hz = symbol(i) ? mark_hz : space_hz;
 	if (hz != cur_hz) {
-		if (uvf_afsk_tone(hz, hz == mark_hz ? mark_level : space_level)) {
-			cur_hz = hz;
-		} else {
+		if (!uvf_afsk_tone(hz)) {
 			skipped++;
+			return;
+		}
+		cur_hz = hz;
+	}
+	uint8_t target = hz == mark_hz ? mark_level : space_level;
+	if (cur_level != target) {
+		uint8_t step = (uint8_t)(q + 1u < AFSK_RAMP ? q + 1u : AFSK_RAMP);
+		int32_t lv = ramp_from + ((int32_t)target - ramp_from) * step / (int32_t)AFSK_RAMP;
+		if (uvf_afsk_level((uint8_t)lv)) {
+			cur_level = (uint8_t)lv;
 		}
 	}
-	pos = (uint16_t)(i + 1u);
 }
 
 static bool tx_start(const uint8_t *t, uint16_t n, uint16_t baud, uint16_t mark, uint16_t space, uint8_t level)
@@ -102,12 +127,14 @@ static bool tx_start(const uint8_t *t, uint16_t n, uint16_t baud, uint16_t mark,
 		}
 	}
 	cur_hz = symbol(0) ? mark : space;
-	if (!uvf_afsk_begin(cur_hz, cur_hz == mark ? mark_level : space_level)) {	// the first symbol's tone, at task level
+	cur_level = cur_hz == mark ? mark_level : space_level;
+	if (!uvf_afsk_begin(cur_hz, cur_level)) {	// the first symbol's tone, at task level
 		return false;
 	}
 	pos = 1;
+	sub = 1;	// the timer's first tick is a quarter into symbol 0, which has its tone already
 	busy = true;
-	timer_start(baud);
+	timer_start((uint32_t)baud * AFSK_TICKS);
 	return true;
 }
 
