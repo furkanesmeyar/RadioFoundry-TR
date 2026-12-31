@@ -1388,6 +1388,17 @@ static const flow_t flows[] = {
 	{ "A symbol picker opens on the one in use", "ok 6 8 up up", "ok", "screen=aprs-symbol focus=Person shows=In_use", 1, false },
 	{ "A symbol picked", "ok 6 8 up up ok", "down ok", "screen=aprs aprs_symbol=/> toast=Car shows=Car", 2, false },
 	{ "A symbol: Back keeps it", "ok 6 8 up up ok", "down back", "screen=aprs aprs_symbol=/[", 2, false },
+	// Custom (after the list): two characters typed, the table or overlay and the code
+	{ "A symbol: Custom after the list", "ok 6 8 up up ok", "up", "focus=Custom", 1, false },
+	{ "A symbol: Custom opens on the one in use", "ok 6 8 up up ok up", "ok", "screen=text shows=Symbol shows=/[", 1, false },
+	{ "A symbol: Custom typed", "ok 6 8 up up ok up ok", "back 8 ok",
+	  "screen=aprs aprs_symbol=/T toast=Symbol_saved focus=Symbol shows=/T", 3, false },
+	{ "A symbol: an overlay digit", "ok 6 8 up up ok up ok", "back back long:3 8 ok", "aprs_symbol=3T", 5, false },
+	{ "A symbol: the picker opens on Custom in use", "ok 6 8 up up ok up ok back 8 ok", "ok", "focus=Custom shows=/T", 1, false },
+	{ "A symbol: one character is not one", "ok 6 8 up up ok up ok", "back ok",
+	  "screen=aprs-symbol toast=Not_a_symbol aprs_symbol=/[", 2, false },
+	{ "A symbol: a lower case table is not one", "ok 6 8 up up ok up ok", "back back 2 2 2 2 2 2 8 ok",
+	  "toast=Not_a_symbol aprs_symbol=/[", 10, false },
 	// DMR destination (the last row): the private ID DMR positions go to, 310999 by default; digits, OK sets it
 	{ "A DMR destination row", "ok 6 8", "up", "focus=DMR_destination shows=310999", 1, false },
 	{ "A DMR destination typed", "ok 6 8 up", "ok 2 8 6 9 9 9 ok", "aprs_dmr_dst=286999 shows=286999 toast=Destination_saved", 8, false },

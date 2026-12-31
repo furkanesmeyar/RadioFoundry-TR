@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 /*
  * Host tests for the APRS protocol layers (core/aprs, docs/spec/aprs.md 13): the AX.25 FCS and addresses, HDLC bit
  * stuffing and NRZI, AFSK modulation into demodulation with noise, tilt and clock error, APRS positions (uncompressed,
@@ -344,6 +345,20 @@ static void test_position_build(void)
 	r.pos.sym_code = '>';
 	aprs_build_position(&r, out, sizeof(out));
 	CHECK(strncmp(out, "=/5L!!<*e7>7P", 13) == 0 && strlen(out) == 14, "compressed %s", out);
+	// an overlay digit goes as a-j in a compressed position (a digit would read as a latitude), and back as the digit
+	r.pos.sym_table = '3';
+	aprs_build_position(&r, out, sizeof(out));
+	CHECK(strncmp(out, "=d5L!!<*e7>7P", 13) == 0, "compressed overlay %s", out);
+	{
+		aprs_parsed_t op;
+		ax25_addr_t od = addr("APRS");
+		CHECK(aprs_parse(&od, (const uint8_t *)out, strlen(out), &op) && op.has_pos && op.pos.sym_table == '3' &&
+		      op.pos.sym_code == '>', "compressed overlay back %c%c", op.pos.sym_table, op.pos.sym_code);
+	}
+	r.compressed = false;
+	aprs_build_position(&r, out, sizeof(out));
+	CHECK(strncmp(out, "=4930.00N307245.00W>", 20) == 0, "uncompressed overlay %s", out);
+	r.pos.sym_table = '/';
 	// south / east
 	r.compressed = false;
 	r.pos.lat = -338688000;		// 33 52.13 S (Sydney)

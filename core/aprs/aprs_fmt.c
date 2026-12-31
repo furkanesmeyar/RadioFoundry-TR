@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 Furkan Esmeyar TA1XF
 // APRS information fields (aprs_fmt.h). Written from the APRS Protocol Reference 1.0.1: chapter 6 (time and position
 // formats), 7 (data extensions, altitude), 8 (position reports), 9 (compressed), 10 (Mic-E), 11 (objects and items),
 // 14 (messages), 16 (status); the 1.1 addendum for the reply-ack form of message numbers.
@@ -181,7 +182,8 @@ size_t aprs_build_position(const aprs_report_t *r, char *out, size_t max)
 		// truncated, as the reference's worked example (chapter 9) does
 		uint32_t y = (uint32_t)((380926LL * (900000000LL - p->lat)) / APRS_DEG);
 		uint32_t x = (uint32_t)((190463LL * (1800000000LL + p->lon)) / APRS_DEG);
-		put_c(&o, p->sym_table);
+		// an overlay digit is a-j here, as a digit would read as an uncompressed latitude (chapter 9)
+		put_c(&o, p->sym_table >= '0' && p->sym_table <= '9' ? (char)(p->sym_table - '0' + 'a') : p->sym_table);
 		aprs_base91(y, 4, b);
 		for (int i = 0; i < 4; i++) {
 			put_c(&o, b[i]);

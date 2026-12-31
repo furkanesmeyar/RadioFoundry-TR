@@ -1085,7 +1085,7 @@ msgctxt "APRS_LABEL_COMMENT"
 msgid "Comment"
 msgstr "备注"
 
-#: core/ui/ui_aprs.c
+#: core/ui/ui_aprs.c core/ui/ui_menus.c
 msgctxt "APRS_LABEL_SYMBOL"
 msgid "Symbol"
 msgstr "标志"
@@ -1184,6 +1184,21 @@ msgstr "本机无法接收 APRS"
 msgctxt "APRS_TOAST_NO_RECORD"
 msgid "No APRS record: add one with the CPS"
 msgstr "无APRS记录:请用CPS添加"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_SYMBOL_BAD"
+msgid "Not a symbol: as /> or \\k"
+msgstr "标志无效：/> 或 \\k"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_SYMBOL_SAVED"
+msgid "Symbol saved"
+msgstr "标志已保存"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_SYM_CUSTOM"
+msgid "Custom"
+msgstr "自定义"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_VALUE_IN_USE"

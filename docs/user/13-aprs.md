@@ -57,7 +57,9 @@ It lives in the codeplug's APRS record; a codeplug without one dims the row (add
 
 **Symbol** (the last row) is the icon maps show for you: OK opens the list (person, car, jeep, van, truck, RV,
 motorcycle, bicycle, house, campground, boat, aircraft, balloon, weather station), OK on one picks it. A person on foot
-is the default.
+is the default. **Custom**, after the list, takes any other APRS symbol as its two characters: the table (`/`, `\`, or
+an overlay digit or letter) and the code, for example `\k` (an SUV) or `3>` (a car with a 3 on it). Characters the
+keys don't have (`\`, `>`, `[` and the like) are reached with Up and Down, which step the last character.
 
 With dual watch, positions over DMR go out on the selected channel: one due while the radio looks at the other channel
 waits (up to 30 s) until it is back.

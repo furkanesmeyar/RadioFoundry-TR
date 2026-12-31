@@ -498,6 +498,11 @@ Symbol (the last row): the picker (`aprs-symbol`) offers 14 symbols of the prima
 bicycle `/b`, house `/-`, campground `/;`, boat `/s`, aircraft `/'`, balloon `/O`, weather station `/_`. It opens on
 the one in use ("In use"); OK stores it in the settings (`settings_t.aprs_symbol`) and the next position carries it.
 The row shows a symbol not offered there as its two characters.
+After the list, Custom (with `CONFIG_CHANNEL_EDIT`) takes any other symbol in the text entry, opened on the one in
+use: two characters, the table (`/` primary, `\` alternate, or an overlay `0`-`9` / `A`-`Z` on the alternate table)
+then the code (`!` to `~`), APRS101 chapter 20. Anything else says "Not a symbol" and keeps the one in use. The
+picker opens on Custom while such a symbol is in use, its two characters as the value. A compressed position sends
+an overlay digit as `a`-`j` (chapter 9: a digit there would read as an uncompressed latitude).
 
 DMR destination (the last row, with `CONFIG_APRS` and `CONFIG_DMR`): the private ID of section 8 (`aprs_cfg_t.dmr_dst`,
 `settings_t.aprs_dmr_dst`). OK opens a digit entry: up to 8 digits, at most 16776415; OK stores a typed ID (none typed:

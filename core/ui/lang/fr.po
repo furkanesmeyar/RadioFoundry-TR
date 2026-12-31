@@ -1083,7 +1083,7 @@ msgctxt "APRS_LABEL_COMMENT"
 msgid "Comment"
 msgstr "Commentaire"
 
-#: core/ui/ui_aprs.c
+#: core/ui/ui_aprs.c core/ui/ui_menus.c
 msgctxt "APRS_LABEL_SYMBOL"
 msgid "Symbol"
 msgstr "Symbole"
@@ -1182,6 +1182,21 @@ msgstr "Pas de RX APRS"
 msgctxt "APRS_TOAST_NO_RECORD"
 msgid "No APRS record: add one with the CPS"
 msgstr "Pas de fiche APRS : ajoutez-la au CPS"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_SYMBOL_BAD"
+msgid "Not a symbol: as /> or \\k"
+msgstr "Symbole invalide : comme /> ou \\k"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_SYMBOL_SAVED"
+msgid "Symbol saved"
+msgstr "Symbole enregistré"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_SYM_CUSTOM"
+msgid "Custom"
+msgstr "Autre"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_VALUE_IN_USE"

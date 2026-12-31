@@ -87,6 +87,8 @@ typedef struct {
 // The text entry for Settings > APRS > Comment (CONFIG_CHANNEL_EDIT, CONFIG_APRS_AFSK): done runs on OK, target
 // holding the text
 void ui_menus_comment_text(char *target, uint8_t max, void (*done)(void));
+// The same entry for Settings > APRS > Symbol > Custom: two characters, the table (or overlay) and the code
+void ui_menus_symbol_text(char *target, void (*done)(void));
 
 #if CONFIG_SATELLITE_TLE
 void ui_menus_satellite_text(char *target, uint8_t line, void (*done)(void));

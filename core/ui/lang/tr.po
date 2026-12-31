@@ -1083,7 +1083,7 @@ msgctxt "APRS_LABEL_COMMENT"
 msgid "Comment"
 msgstr "Yorum"
 
-#: core/ui/ui_aprs.c
+#: core/ui/ui_aprs.c core/ui/ui_menus.c
 msgctxt "APRS_LABEL_SYMBOL"
 msgid "Symbol"
 msgstr "Simge"
@@ -1182,6 +1182,21 @@ msgstr "Bu telsiz APRS alamaz"
 msgctxt "APRS_TOAST_NO_RECORD"
 msgid "No APRS record: add one with the CPS"
 msgstr "APRS kaydı yok: CPS ile ekleyin"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_SYMBOL_BAD"
+msgid "Not a symbol: as /> or \\k"
+msgstr "Geçersiz simge: /> veya \\k gibi"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_SYMBOL_SAVED"
+msgid "Symbol saved"
+msgstr "Simge kaydedildi"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_SYM_CUSTOM"
+msgid "Custom"
+msgstr "Özel"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_VALUE_IN_USE"

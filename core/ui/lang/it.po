@@ -1083,7 +1083,7 @@ msgctxt "APRS_LABEL_COMMENT"
 msgid "Comment"
 msgstr "Commento"
 
-#: core/ui/ui_aprs.c
+#: core/ui/ui_aprs.c core/ui/ui_menus.c
 msgctxt "APRS_LABEL_SYMBOL"
 msgid "Symbol"
 msgstr "Simbolo"
@@ -1182,6 +1182,21 @@ msgstr "Questa radio non riceve APRS"
 msgctxt "APRS_TOAST_NO_RECORD"
 msgid "No APRS record: add one with the CPS"
 msgstr "Nessun record APRS: aggiungilo col CPS"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_SYMBOL_BAD"
+msgid "Not a symbol: as /> or \\k"
+msgstr "Simbolo non valido: come /> o \\k"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_TOAST_SYMBOL_SAVED"
+msgid "Symbol saved"
+msgstr "Simbolo salvato"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_SYM_CUSTOM"
+msgid "Custom"
+msgstr "Altro"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_VALUE_IN_USE"

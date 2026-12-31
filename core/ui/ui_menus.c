@@ -2199,7 +2199,7 @@ static uint8_t text_mode;
 #if CONFIG_SATELLITE_TLE
 static uint8_t satellite_text_line;
 #endif
-enum { TEXT_NAME, TEXT_MESSAGE, TEXT_CALLSIGN, TEXT_COMMENT,
+enum { TEXT_NAME, TEXT_MESSAGE, TEXT_CALLSIGN, TEXT_COMMENT, TEXT_SYMBOL,
 #if CONFIG_SATELLITE_TLE
 	TEXT_SATELLITE,
 #endif
@@ -2258,6 +2258,13 @@ void ui_menus_comment_text(char *target, uint8_t max, void (*done)(void))
 {
 	text_open(target, max, SCR_TEXT);
 	text_prefix = TEXT_COMMENT;
+	text_done = done;
+}
+
+void ui_menus_symbol_text(char *target, void (*done)(void))
+{
+	text_open(target, 2, SCR_TEXT);
+	text_prefix = TEXT_SYMBOL;
 	text_done = done;
 }
 #endif
@@ -2320,9 +2327,10 @@ static void text_draw(void)
 {
 	static const tr_id_t prefixes[TEXT_PREFIXES] = { TRN(LABEL_NAME, "Name"), TRN(WORD_MESSAGE, "Message"),
 #if CONFIG_SATELLITE_TLE
-		TRN(TEXT_TITLE_CALLSIGN, "Callsign"), TRN(APRS_LABEL_COMMENT, "Comment"), TRN(SATELLITE_2, "Satellite") };
+		TRN(TEXT_TITLE_CALLSIGN, "Callsign"), TRN(APRS_LABEL_COMMENT, "Comment"), TRN(APRS_LABEL_SYMBOL, "Symbol"),
+		TRN(SATELLITE_2, "Satellite") };
 #else
-		TRN(TEXT_TITLE_CALLSIGN, "Callsign"), TRN(APRS_LABEL_COMMENT, "Comment") };
+		TRN(TEXT_TITLE_CALLSIGN, "Callsign"), TRN(APRS_LABEL_COMMENT, "Comment"), TRN(APRS_LABEL_SYMBOL, "Symbol") };
 #endif
 	static const char *const modes[TEXT_MODES] = { "ABC", "123", "abc" };
 #if CONFIG_SATELLITE_TLE

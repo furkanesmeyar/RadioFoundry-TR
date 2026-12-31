@@ -624,17 +624,58 @@ static void aprs_select(uint16_t i, bool hold)
 }
 
 // --- The symbol picker (Settings > APRS > Symbol): OK sends that symbol from the next position on ---
-static uint16_t sym_count(void) { return N_SYMBOLS; }
+// After the list, Custom (with the text entry) takes any other: two characters, the table (/ the primary, \ the
+// alternate, or an overlay 0-9 / A-Z on the alternate one) and the symbol code (! to ~), APRS101 chapter 20
+#define SYM_CUSTOM	(CONFIG_APRS_AFSK && CONFIG_CHANNEL_EDIT)
+
+static uint16_t sym_count(void) { return (uint16_t)(N_SYMBOLS + SYM_CUSTOM); }
+
+#if SYM_CUSTOM
+static char sym_text[3];
+
+static bool sym_table_ok(char t)
+{
+	return t == '/' || t == '\\' || (t >= '0' && t <= '9') || (t >= 'A' && t <= 'Z');
+}
+
+static void sym_kept(void)
+{
+	if (strlen(sym_text) != 2 || !sym_table_ok(sym_text[0]) || sym_text[1] < '!' || sym_text[1] > '~') {
+		ui_toast(TR(APRS_TOAST_SYMBOL_BAD, "Not a symbol: as /> or \\k"));
+		return;
+	}
+	aprs_cfg_t c;
+	ui_svc_aprs_cfg(&c);
+	c.sym_table = sym_text[0];
+	c.sym_code = sym_text[1];
+	ui_svc_aprs_set_cfg(&c);
+	ui_pop();	// the picker: back on Settings > APRS, the Symbol row showing it
+	ui_toast(TR(APRS_TOAST_SYMBOL_SAVED, "Symbol saved"));
+}
+#endif
 
 static void sym_item(uint16_t i, ui_item_t *it)
 {
+	aprs_cfg_t c;
+	ui_svc_aprs_cfg(&c);
+	uint16_t k = symbol_index(&c);
+#if SYM_CUSTOM
+	if (i == N_SYMBOLS) {
+		str_copy(it->label, sizeof it->label, TR(APRS_SYM_CUSTOM, "Custom"));
+		it->icon = ICON_PIN;	// any map symbol
+		if (k == N_SYMBOLS) {	// one not in the list is in use: its two characters
+			it->value[0] = c.sym_table;
+			it->value[1] = c.sym_code;
+			it->value[2] = 0;
+		}
+		return;
+	}
+#endif
 	if (i >= N_SYMBOLS)
 		return;
 	str_copy(it->label, sizeof it->label, tr(symbols[i].name));
 	it->icon = symbols[i].icon;
-	aprs_cfg_t c;
-	ui_svc_aprs_cfg(&c);
-	if (symbol_index(&c) == i)
+	if (k == i)
 		str_copy(it->value, sizeof it->value, TR(APRS_VALUE_IN_USE, "In use"));
 }
 
@@ -643,16 +684,25 @@ static void sym_enter(void)
 	aprs_cfg_t c;
 	ui_svc_aprs_cfg(&c);
 	uint16_t k = symbol_index(&c);
-	ui_frame()->focus = k < N_SYMBOLS ? k : 0;
+	ui_frame()->focus = k < sym_count() ? k : 0;
 }
 
 static void sym_select(uint16_t i, bool hold)
 {
 	(void)hold;
-	if (i >= N_SYMBOLS)
-		return;
 	aprs_cfg_t c;
 	ui_svc_aprs_cfg(&c);
+#if SYM_CUSTOM
+	if (i == N_SYMBOLS) {	// the entry opens on the symbol in use
+		sym_text[0] = c.sym_table;
+		sym_text[1] = c.sym_code;
+		sym_text[2] = 0;
+		ui_menus_symbol_text(sym_text, sym_kept);
+		return;
+	}
+#endif
+	if (i >= N_SYMBOLS)
+		return;
 	c.sym_table = '/';
 	c.sym_code = symbols[i].code;
 	ui_svc_aprs_set_cfg(&c);
